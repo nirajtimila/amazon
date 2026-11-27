@@ -2,6 +2,10 @@
 document.addEventListener('DOMContentLoaded', () => {
   // Elements
   const keywordInput = document.getElementById('keywordInput');
+  const deckKeywordInput = document.getElementById('deckKeywordInput');
+  const deckSearchBtn = document.getElementById('deckSearchBtn');
+  const deckClearKeywordBtn = document.getElementById('deckClearKeywordBtn');
+  const headerSearchBtn = document.getElementById('headerSearchBtn');
   const categorySelect = document.getElementById('categorySelect');
   const domainSelect = document.getElementById('domainSelect');
   const currencySelect = document.getElementById('currencySelect');
@@ -1505,14 +1509,73 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target.classList.contains('keyword-chip')) {
       const q = e.target.getAttribute('data-q');
       keywordInput.value = q;
+      if (deckKeywordInput) {
+        deckKeywordInput.value = q;
+        if (deckClearKeywordBtn) deckClearKeywordBtn.classList.remove('hidden');
+      }
       updateTargetUrl();
       resetToAllDealsTab();
       loadDatabaseDeals();
     }
   });
 
+  // Two-way synchronization between Header search bar and Bento Deck search bar
+  function syncKeywords(source) {
+    if (source === 'header' && deckKeywordInput) {
+      deckKeywordInput.value = keywordInput.value;
+    } else if (source === 'deck' && keywordInput) {
+      keywordInput.value = deckKeywordInput.value;
+    }
+    const val = (keywordInput ? keywordInput.value.trim() : '') || (deckKeywordInput ? deckKeywordInput.value.trim() : '');
+    if (deckClearKeywordBtn) {
+      deckClearKeywordBtn.classList.toggle('hidden', !val);
+    }
+  }
+
   // Event Listeners for Filters
-  keywordInput.addEventListener('input', updateTargetUrl);
+  keywordInput.addEventListener('input', () => {
+    syncKeywords('header');
+    updateTargetUrl();
+  });
+
+  if (deckKeywordInput) {
+    deckKeywordInput.addEventListener('input', () => {
+      syncKeywords('deck');
+      updateTargetUrl();
+    });
+
+    deckKeywordInput.addEventListener('change', () => {
+      searchBtn.click();
+    });
+
+    deckKeywordInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        searchBtn.click();
+      }
+    });
+  }
+
+  if (deckClearKeywordBtn) {
+    deckClearKeywordBtn.addEventListener('click', () => {
+      if (keywordInput) keywordInput.value = '';
+      if (deckKeywordInput) deckKeywordInput.value = '';
+      deckClearKeywordBtn.classList.add('hidden');
+      updateTargetUrl();
+      searchBtn.click();
+    });
+  }
+
+  if (headerSearchBtn) {
+    headerSearchBtn.addEventListener('click', () => {
+      searchBtn.click();
+    });
+  }
+
+  if (deckSearchBtn) {
+    deckSearchBtn.addEventListener('click', () => {
+      searchBtn.click();
+    });
+  }
   categorySelect.addEventListener('change', () => {
     document.querySelectorAll('.cat-chip').forEach(c => {
       c.classList.toggle('active', c.getAttribute('data-cat') === categorySelect.value);
@@ -3366,6 +3429,10 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
     document.getElementById('resetDbFiltersBtn')?.addEventListener('click', () => {
       if (keywordInput) keywordInput.value = '';
+      if (deckKeywordInput) {
+        deckKeywordInput.value = '';
+        if (deckClearKeywordBtn) deckClearKeywordBtn.classList.add('hidden');
+      }
       if (minDiscountSlider) minDiscountSlider.value = 20;
       if (maxDiscountSlider) maxDiscountSlider.value = 99;
       syncDiscountUI();
