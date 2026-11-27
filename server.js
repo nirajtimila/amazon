@@ -970,20 +970,8 @@ async function scrapeAmazonStore(opts) {
       }
     }
 
-    // Link: If warehouse deal or has secondary offer link, use direct secondary offer link or add ?aod=1
-    let link = $(el).find('h2 a').first().attr('href');
-    const secondaryOfferLink = $(el).find('[data-cy="secondary-offer-recipe"] a').first().attr('href');
-    if (secondaryOfferLink) {
-      link = secondaryOfferLink;
-    }
-    if (!link) link = `/dp/${asin}`;
-    if (!link.startsWith('http')) {
-      link = `https://www.${domain}${link.startsWith('/') ? '' : '/'}${link}`;
-    }
-    // For Amazon Warehouse items, ensure link has ?aod=1 so Amazon opens the Used/Warehouse drawer automatically
-    if (storeType === 'warehouse' && asin && !link.includes('aod=1')) {
-      link += (link.includes('?') ? '&' : '?') + 'aod=1';
-    }
+    // Canonical link: always use clean /dp/${asin} to prevent mobile Amazon app 404 routing errors
+    let link = `https://www.${domain}/dp/${asin}`;
 
     // Image: robust multi-attribute extraction + smart authentic product fallback
     let image = '';
@@ -1700,14 +1688,14 @@ app.get('/api/db/deals', (req, res) => {
       // In-stock filter for stats
       if ((availableOnly === 'true' || availableOnly === true) && d.inStock === false) continue;
 
-      // Discovery / fresh deal timestamp: evaluates when product was first discovered or price-dropped
+      // Discovery / fresh deal timestamp: non-overlapping granular time buckets
       const dealTs = Math.max(d.firstSeenAt || 0, d.priceDropAt || 0) || d.lastSeenAt || now;
       const age = now - dealTs;
       if (age <= 1 * 3600000) count1h++;
-      if (age <= 2 * 3600000) count2h++;
-      if (age <= 6 * 3600000) count6h++;
-      if (age <= 12 * 3600000) count12h++;
-      if (age <= 24 * 3600000) count24h++;
+      else if (age <= 2 * 3600000) count2h++;
+      else if (age <= 6 * 3600000) count6h++;
+      else if (age <= 12 * 3600000) count12h++;
+      else if (age <= 24 * 3600000) count24h++;
     }
 
     const negList = negKeywords ? negKeywords.split(/[,;]/).map(s => s.trim().toLowerCase()).filter(Boolean) : [];
@@ -1753,11 +1741,25 @@ app.get('/api/db/deals', (req, res) => {
         if (!d.isOzBargain) return false;
       }
 
-      // Time window filter: strictly evaluates when deal was first discovered or price-dropped
-      if (windowMs > 0) {
+      // Time window filter: non-overlapping granular discovery buckets
+      if (timeWindow && timeWindow !== 'all') {
         const dealTs = Math.max(d.firstSeenAt || 0, d.priceDropAt || 0) || d.lastSeenAt || now;
         const age = now - dealTs;
-        if (age > windowMs) return false;
+        if (timeWindow === '1h') {
+          if (age > 1 * 3600000) return false;
+        } else if (timeWindow === '2h') {
+          // Show last 2 hour but disclude last 1 hour
+          if (age <= 1 * 3600000 || age > 2 * 3600000) return false;
+        } else if (timeWindow === '6h') {
+          // Show 6 hour but disclude 1h and 2h
+          if (age <= 2 * 3600000 || age > 6 * 3600000) return false;
+        } else if (timeWindow === '12h') {
+          // Show 12 hour but disclude <= 6h
+          if (age <= 6 * 3600000 || age > 12 * 3600000) return false;
+        } else if (timeWindow === '24h') {
+          // Show 24 hour but disclude <= 12h
+          if (age <= 12 * 3600000 || age > 24 * 3600000) return false;
+        }
       }
 
       // Category filter (allows all categories for 'all' and 'sweep_all')
@@ -1890,6 +1892,7 @@ app.get('/api/db/deals', (req, res) => {
         last6h: count6h,
         last12h: count12h,
         last24h: count24h,
+        last24hTotal: (count1h + count2h + count6h + count12h + count24h),
         lastCrawlerRun: db.crawler ? db.crawler.lastRunAt : null,
         nextCrawlerRun: db.crawler ? db.crawler.nextRunAt : null,
         isRunning: db.crawler ? db.crawler.isRunning : false,

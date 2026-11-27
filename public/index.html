@@ -635,12 +635,12 @@
       <div class="time-filter-row flex items-center gap-2 pt-3 mt-2 border-t border-outline-variant/10 flex-wrap" id="timeFilterRow" style="display: none;">
         <span class="text-xs font-bold text-on-surface-variant flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">schedule</span> Discovered:</span>
         <div class="time-pills-track flex items-center gap-1.5 flex-wrap">
-          <button type="button" class="time-pill px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs font-mono font-medium hover:bg-surface-container-low" data-time="1h">Last 1h (<span id="count1h">0</span>)</button>
-          <button type="button" class="time-pill px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs font-mono font-medium hover:bg-surface-container-low" data-time="2h">Last 2h (<span id="count2h">0</span>)</button>
-          <button type="button" class="time-pill px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs font-mono font-medium hover:bg-surface-container-low" data-time="6h">Last 6h (<span id="count6h">0</span>)</button>
-          <button type="button" class="time-pill px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs font-mono font-medium hover:bg-surface-container-low" data-time="12h">Last 12h (<span id="count12h">0</span>)</button>
-          <button type="button" class="time-pill active px-2.5 py-1 rounded-md border border-primary/40 bg-primary-fixed/40 text-primary font-mono text-xs font-bold" data-time="24h">Last 24h (<span id="count24h">0</span>)</button>
-          <button type="button" class="time-pill px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs font-mono font-medium hover:bg-surface-container-low" data-time="all">All Time</button>
+          <button type="button" class="time-pill px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs font-mono font-medium hover:bg-surface-container-low" data-time="1h" title="Show deals listed within the last 1 hour">Last 1h (<span id="count1h">0</span>)</button>
+          <button type="button" class="time-pill px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs font-mono font-medium hover:bg-surface-container-low" data-time="2h" title="Show deals listed between 1 and 2 hours ago (excluding last 1 hour)">1h–2h (<span id="count2h">0</span>)</button>
+          <button type="button" class="time-pill px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs font-mono font-medium hover:bg-surface-container-low" data-time="6h" title="Show deals listed between 2 and 6 hours ago (excluding last 2 hours)">2h–6h (<span id="count6h">0</span>)</button>
+          <button type="button" class="time-pill px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs font-mono font-medium hover:bg-surface-container-low" data-time="12h" title="Show deals listed between 6 and 12 hours ago">6h–12h (<span id="count12h">0</span>)</button>
+          <button type="button" class="time-pill active px-2.5 py-1 rounded-md border border-primary/40 bg-primary-fixed/40 text-primary font-mono text-xs font-bold" data-time="24h" title="Show deals listed between 12 and 24 hours ago">12h–24h (<span id="count24h">0</span>)</button>
+          <button type="button" class="time-pill px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs font-mono font-medium hover:bg-surface-container-low" data-time="all" title="Show all indexed deals across history">All Time</button>
         </div>
       </div>
     </div>

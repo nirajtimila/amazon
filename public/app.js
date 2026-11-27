@@ -2264,6 +2264,70 @@ document.addEventListener('DOMContentLoaded', () => {
     imgEl.src = getCategorySvgPlaceholder(cat, title);
   };
 
+  // Generate clean canonical Amazon product URLs with full mobile native app compatibility
+  function getCleanAmazonProductUrl(item, activeDomain) {
+    if (!item) return '#';
+    const rawDom = item.domain || activeDomain || 'amazon.com.au';
+    const cleanDom = rawDom.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].trim() || 'amazon.com.au';
+    
+    // Extract ASIN: check item.asin first, then regex match from url
+    let asin = (item.asin || '').trim().toUpperCase();
+    if (!asin || !/^[A-Z0-9]{8,12}$/.test(asin)) {
+      const rawUrl = item.url || item.link || '';
+      const match = rawUrl.match(/(?:\/dp\/|\/gp\/product\/|\/gp\/offer-listing\/|\/product\/)([A-Z0-9]{8,12})/i);
+      if (match) {
+        asin = match[1].toUpperCase();
+      }
+    }
+
+    const isMobile = typeof navigator !== 'undefined' && /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent || '');
+
+    if (asin && /^[A-Z0-9]{8,12}$/.test(asin)) {
+      // Mobile native app links (iOS Universal Links / Android App Links) fail with ?aod=1 or legacy endpoints.
+      // Pure canonical https://www.domain/dp/ASIN works 100% reliably in both mobile app and web browser!
+      if (isMobile) {
+        return `https://www.${cleanDom}/dp/${asin}`;
+      }
+      const isUsedCondition = item.condition && /used|open box|like new/i.test(item.condition);
+      const isWarehouse = (item.store !== 'Normal Amazon') || isUsedCondition;
+      if (isWarehouse) {
+        return `https://www.${cleanDom}/dp/${asin}?aod=1`;
+      }
+      return `https://www.${cleanDom}/dp/${asin}`;
+    }
+
+    // Fallback if no ASIN found: sanitize any legacy url
+    let rawUrl = item.url || item.link || '#';
+    const olMatch = rawUrl.match(/\/gp\/offer-listing\/([A-Z0-9]{8,12})/i);
+    if (olMatch) {
+      return `https://www.${cleanDom}/dp/${olMatch[1]}`;
+    }
+    const dpMatch = rawUrl.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{8,12})/i);
+    if (dpMatch) {
+      return `https://www.${cleanDom}/dp/${dpMatch[1]}`;
+    }
+    if (rawUrl.startsWith('/')) {
+      return `https://www.${cleanDom}${rawUrl}`;
+    }
+    return rawUrl;
+  }
+
+  // Format exact listed timestamp (date & time) alongside relative age
+  function formatListedDate(timestamp) {
+    if (!timestamp) return { fullStr: 'Recently Listed', dateStr: 'Recently', timeStr: '', relStr: 'Just now' };
+    const d = new Date(timestamp);
+    if (isNaN(d.getTime())) return { fullStr: 'Recently Listed', dateStr: 'Recently', timeStr: '', relStr: 'Just now' };
+    const dateStr = d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    const timeStr = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', hour12: true });
+    const relStr = formatRelativeTime(timestamp);
+    return {
+      dateStr,
+      timeStr,
+      fullStr: `${dateStr} at ${timeStr}`,
+      relStr: relStr || 'Recently'
+    };
+  }
+
   // Render Deals
   function renderDeals(items, totalMatches = 0, stats = null) {
     if (!items || items.length === 0) {
@@ -2303,7 +2367,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (countTopBrands) countTopBrands.textContent = stats.topBrands !== undefined ? stats.topBrands.toLocaleString() : 0;
       if (countSteals) countSteals.textContent = stats.steals !== undefined ? stats.steals.toLocaleString() : 0;
       if (countOzBargain) countOzBargain.textContent = stats.ozBargain !== undefined ? stats.ozBargain.toLocaleString() : 0;
-      if (countJustListed) countJustListed.textContent = stats.last24h || stats.last6h || 0;
+      if (countJustListed) countJustListed.textContent = stats.last24hTotal || (stats.last1h + stats.last2h + stats.last6h + stats.last12h + stats.last24h) || stats.last24h || 0;
       if (countAllDeals) countAllDeals.textContent = (stats.totalInDb ? (storeType === 'warehouse' ? stats.warehouseDeals : (storeType === 'normal' ? stats.normalDeals : stats.totalInDb)).toLocaleString() : (totalMatches ? totalMatches.toLocaleString() : items.length.toLocaleString()));
     } else {
       let c1h = 0, c2h = 0, c6h = 0, c12h = 0, c24h = 0, cPriceErrors = 0, cTopBrands = 0, cSteals = 0, cOzBargain = 0;
@@ -2324,10 +2388,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const age = now - ts;
         if (age <= 1 * 3600000) c1h++;
-        if (age <= 2 * 3600000) c2h++;
-        if (age <= 6 * 3600000) c6h++;
-        if (age <= 12 * 3600000) c12h++;
-        if (age <= 24 * 3600000) c24h++;
+        else if (age <= 2 * 3600000) c2h++;
+        else if (age <= 6 * 3600000) c6h++;
+        else if (age <= 12 * 3600000) c12h++;
+        else if (age <= 24 * 3600000) c24h++;
       }
       if (count1h) count1h.textContent = c1h;
       if (count2h) count2h.textContent = c2h;
@@ -2338,7 +2402,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (countTopBrands) countTopBrands.textContent = cTopBrands.toLocaleString();
       if (countSteals) countSteals.textContent = cSteals.toLocaleString();
       if (countOzBargain) countOzBargain.textContent = cOzBargain.toLocaleString();
-      if (countJustListed) countJustListed.textContent = c24h;
+      if (countJustListed) countJustListed.textContent = (c1h + c2h + c6h + c12h + c24h);
       if (countAllDeals) countAllDeals.textContent = items.length.toLocaleString();
     }
     if (countSnipedDeals) countSnipedDeals.textContent = snipedDeals.length;
@@ -2348,10 +2412,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!ts) return d.isJustListed;
       const age = now - ts;
       if (activeTimeWindow === '1h') return age <= 1 * 3600000;
-      if (activeTimeWindow === '2h') return age <= 2 * 3600000;
-      if (activeTimeWindow === '6h') return age <= 6 * 3600000;
-      if (activeTimeWindow === '12h') return age <= 12 * 3600000;
-      if (activeTimeWindow === '24h') return age <= 24 * 3600000;
+      if (activeTimeWindow === '2h') return (age > 1 * 3600000 && age <= 2 * 3600000);
+      if (activeTimeWindow === '6h') return (age > 2 * 3600000 && age <= 6 * 3600000);
+      if (activeTimeWindow === '12h') return (age > 6 * 3600000 && age <= 12 * 3600000);
+      if (activeTimeWindow === '24h') return (age > 12 * 3600000 && age <= 24 * 3600000);
       return true;
     });
 
@@ -2388,7 +2452,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Strict domain isolation: only show items matching the active domain
     displayedItems = displayedItems.filter(d => isDealFromDomain(d, activeDomain));
 
-    const windowLabels = { '1h': 'Last 1 Hour', '2h': 'Last 2 Hours', '6h': 'Last 6 Hours', '12h': 'Last 12 Hours', '24h': 'Last 24 Hours', 'all': 'History' };
+    const windowLabels = { '1h': 'Past 1 Hour', '2h': '1h – 2h Ago', '6h': '2h – 6h Ago', '12h': '6h – 12h Ago', '24h': '12h – 24h Ago', 'all': 'All Time' };
     const winLabel = windowLabels[activeTimeWindow] || 'Current Window';
 
     if (activeFilterTab === 'sniped') {
@@ -2650,23 +2714,23 @@ document.addEventListener('DOMContentLoaded', () => {
       const isSaved = savedDeals.some(s => s.asin === item.asin);
       const cleanImg = getProductImage(item);
       
-      let itemUrl = item.url || item.link || (item.asin ? `https://${activeDomain}/dp/${item.asin}` : '#');
-      const itemDomain = item.domain || (itemUrl.startsWith('http') ? (itemUrl.match(/https?:\/\/(?:www\.)?([^\/]+)/)?.[1] || activeDomain) : activeDomain);
+      const itemUrl = getCleanAmazonProductUrl(item, activeDomain);
+      const rawDom = item.domain || activeDomain || 'amazon.com.au';
+      const itemDomain = rawDom.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].trim() || 'amazon.com.au';
       const priceObj = formatPriceWithCurrency(item.price, itemDomain, activeCurrency, item.currency);
       const listPriceObj = formatPriceWithCurrency(item.originalPrice || item.listPrice, itemDomain, activeCurrency, item.currency);
 
       const isUsedCondition = item.condition && /used|open box|like new/i.test(item.condition);
       const isWarehouse = (item.store !== 'Normal Amazon') || isUsedCondition;
-      // Direct warehouse link to Amazon's All Offers Display so the discounted used offer is opened automatically
-      if (isWarehouse && item.asin && !itemUrl.includes('aod=1')) {
-        itemUrl += (itemUrl.includes('?') ? '&' : '?') + 'aod=1';
-      }
       const storeBadgeClass = isWarehouse ? 'warehouse' : 'normal';
       const storeBadgeText = isWarehouse ? 'Warehouse' : 'Brand New';
       const savingsLabelText = isWarehouse ? 'Warehouse Deal' : 'Brand New Deal';
 
       // Relative timestamp badge (evaluates first listed or price drop date)
       const ts = Math.max(item.firstSeenAt || 0, item.priceDropAt || 0) || dealHistory[item.asin];
+      const ageMs = ts ? (now - ts) : 999999999;
+      const isDrop = item.priceDropAt && (now - item.priceDropAt <= 86400000);
+      const listedInfo = formatListedDate(ts);
       let timeBadgeHtml = '';
       if (ts) {
         const ageMs = now - ts;
@@ -2811,9 +2875,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span class="price-save-tag">${savingsFormatted ? `You Save ${savingsFormatted}` : (discNum > 0 ? `${discNum}% Below Retail` : 'Clearance Price')}</span>
                 <span class="text-[11px] font-normal opacity-80">In Stock</span>
               </div>
-              <p class="text-xs text-on-surface-variant line-clamp-2 mb-3">
+              <p class="text-xs text-on-surface-variant line-clamp-2 mb-2">
                 ${item.condition ? `${storeWhName} (${escapeHtml(item.condition)}) • ` : ''}Tested & verified genuine listing on ${storeCleanName}.
               </p>
+              <!-- Listed Date & Time Info -->
+              <div class="deal-listed-info flex items-center justify-between text-[11px] text-on-surface-variant/90 font-mono py-1.5 px-2.5 mb-2.5 bg-surface-container-low/80 rounded-lg border border-outline-variant/20" title="Listed on ${storeCleanName}: ${listedInfo.fullStr} (${listedInfo.relStr})">
+                <span class="flex items-center gap-1.5 font-medium truncate">
+                  <span class="material-symbols-outlined text-[14px] text-primary">calendar_today</span>
+                  <span>Listed: <strong class="text-on-surface font-semibold">${listedInfo.fullStr}</strong></span>
+                </span>
+                <span class="deal-time-pill text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isDrop ? 'bg-error/15 text-error border border-error/30' : (ageMs <= 3600000 ? 'bg-primary-fixed/40 text-primary border border-primary/30' : 'bg-surface-container text-on-surface-variant')}">
+                  ${isDrop ? 'Price Drop • ' + listedInfo.relStr : listedInfo.relStr}
+                </span>
+              </div>
             </div>
             <!-- Actions -->
             <div class="pt-3 border-t border-outline-variant/20 flex items-center gap-1.5 flex-wrap">
@@ -2997,8 +3071,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const activeCurrency = currencySelect ? currencySelect.value : 'AUD';
 
     savedList.innerHTML = savedDeals.map(d => {
-      const dUrl = d.url || d.link || (d.asin ? `https://${activeDomain}/dp/${d.asin}` : '#');
-      const itemDomain = d.domain || (dUrl.startsWith('http') ? (dUrl.match(/https?:\/\/(?:www\.)?([^\/]+)/)?.[1] || activeDomain) : activeDomain);
+      const dUrl = getCleanAmazonProductUrl(d, activeDomain);
+      const rawDom = d.domain || activeDomain || 'amazon.com.au';
+      const itemDomain = rawDom.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].trim() || 'amazon.com.au';
       const priceObj = formatPriceWithCurrency(d.price, itemDomain, activeCurrency, d.currency);
 
       return `
@@ -3375,7 +3450,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderJustListedEmptyState(timeWindow, totalInDb) {
     resultsMeta.style.display = 'flex';
-    const windowLabels = { '1h': 'Last 1 Hour', '2h': 'Last 2 Hours', '6h': 'Last 6 Hours', '12h': 'Last 12 Hours', '24h': 'Last 24 Hours', 'all': 'History' };
+    const windowLabels = { '1h': 'Past 1 Hour', '2h': '1h – 2h Ago', '6h': '2h – 6h Ago', '12h': '6h – 12h Ago', '24h': '12h – 24h Ago', 'all': 'All Time' };
     const winLabel = windowLabels[timeWindow] || timeWindow;
     resultsCount.textContent = `0 Deals Discovered (${winLabel})`;
     filterSummaryBadge.textContent = `Just Listed (${winLabel})`;
@@ -3517,8 +3592,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const activeDomain = domainSelect ? domainSelect.value : 'amazon.com.au';
     const activeCurrency = currencySelect ? currencySelect.value : 'AUD';
-    let itemUrl = item.url || item.link || (item.asin ? `https://${activeDomain}/dp/${item.asin}` : '#');
-    const itemDomain = itemUrl.startsWith('http') ? (itemUrl.match(/https?:\/\/(?:www\.)?([^\/]+)/)?.[1] || activeDomain) : activeDomain;
+    const itemUrl = getCleanAmazonProductUrl(item, activeDomain);
+    const rawDom = item.domain || activeDomain || 'amazon.com.au';
+    const itemDomain = rawDom.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].trim() || 'amazon.com.au';
 
     const priceObj = formatPriceWithCurrency(item.price, itemDomain, activeCurrency);
     const listPriceObj = formatPriceWithCurrency(item.originalPrice || item.listPrice, itemDomain, activeCurrency);
@@ -3527,12 +3603,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let savingsText = item.savings;
     if (!savingsText && priceObj.numVal && listPriceObj.numVal && listPriceObj.numVal > priceObj.numVal) {
       savingsText = formatCurrencyAmount(listPriceObj.numVal - priceObj.numVal, activeCurrency);
-    }
-
-    const isUsed = item.condition && /used|open box|like new/i.test(item.condition);
-    const isWarehouse = (item.store !== 'Normal Amazon') || isUsed;
-    if (isWarehouse && item.asin && !itemUrl.includes('aod=1')) {
-      itemUrl += (itemUrl.includes('?') ? '&' : '?') + 'aod=1';
     }
 
     // Populate modal DOM
