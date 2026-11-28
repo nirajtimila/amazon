@@ -95,6 +95,21 @@ document.addEventListener('DOMContentLoaded', () => {
   const watchlistItemsContainer = document.getElementById('watchlistItemsContainer');
   const watchTargetCount = document.getElementById('watchTargetCount');
   const watchlistCountBadge = document.getElementById('watchlistCountBadge');
+  const watchTabListBtn = document.getElementById('watchTabListBtn');
+  const watchTabFormBtn = document.getElementById('watchTabFormBtn');
+  const watchViewList = document.getElementById('watchViewList');
+  const watchViewForm = document.getElementById('watchViewForm');
+  const watchTargetCountPill = document.getElementById('watchTargetCountPill');
+  const watchFormTabIcon = document.getElementById('watchFormTabIcon');
+  const watchFormTabLabel = document.getElementById('watchFormTabLabel');
+  const watchQuickAddBtn = document.getElementById('watchQuickAddBtn');
+  const watchFormHeaderIcon = document.getElementById('watchFormHeaderIcon');
+  const watchFormHeaderText = document.getElementById('watchFormHeaderText');
+  const watchCancelEditBtn = document.getElementById('watchCancelEditBtn');
+  const watchEditTargetId = document.getElementById('watchEditTargetId');
+  const addWatchBtnIcon = document.getElementById('addWatchBtnIcon');
+  const addWatchBtnLabel = document.getElementById('addWatchBtnLabel');
+  const watchBackToListBtn = document.getElementById('watchBackToListBtn');
 
   // Database Deal Radar & Time Filter Elements
   const dbStatusBar = document.getElementById('dbStatusBar');
@@ -825,16 +840,78 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   syncInitialData();
 
+  function switchWatchTab(tab) {
+    if (tab === 'list') {
+      if (watchViewList) watchViewList.style.display = 'flex';
+      if (watchViewForm) watchViewForm.style.display = 'none';
+      if (watchTabListBtn) {
+        watchTabListBtn.classList.add('active', 'bg-surface-container-lowest', 'shadow-xs', 'text-primary');
+        watchTabListBtn.classList.remove('text-on-surface-variant');
+      }
+      if (watchTabFormBtn) {
+        watchTabFormBtn.classList.remove('active', 'bg-surface-container-lowest', 'shadow-xs', 'text-primary');
+        watchTabFormBtn.classList.add('text-on-surface-variant');
+      }
+    } else {
+      if (watchViewList) watchViewList.style.display = 'none';
+      if (watchViewForm) watchViewForm.style.display = 'flex';
+      if (watchTabFormBtn) {
+        watchTabFormBtn.classList.add('active', 'bg-surface-container-lowest', 'shadow-xs', 'text-primary');
+        watchTabFormBtn.classList.remove('text-on-surface-variant');
+      }
+      if (watchTabListBtn) {
+        watchTabListBtn.classList.remove('active', 'bg-surface-container-lowest', 'shadow-xs', 'text-primary');
+        watchTabListBtn.classList.add('text-on-surface-variant');
+      }
+      if (watchKeywordInput) {
+        setTimeout(() => watchKeywordInput.focus(), 60);
+      }
+    }
+  }
+
+  function resetWatchForm() {
+    if (watchEditTargetId) watchEditTargetId.value = '';
+    if (watchKeywordInput) watchKeywordInput.value = '';
+    if (watchCategorySelect) watchCategorySelect.value = 'all';
+    if (watchMinDiscountInput) watchMinDiscountInput.value = '0';
+    if (watchMinPriceInput) watchMinPriceInput.value = '';
+    if (watchMaxPriceInput) watchMaxPriceInput.value = '';
+    if (watchFormHeaderText) watchFormHeaderText.textContent = 'Add Target Product';
+    if (watchFormHeaderIcon) watchFormHeaderIcon.textContent = 'add_circle';
+    if (addWatchBtnLabel) addWatchBtnLabel.textContent = 'Add Target Keyword';
+    if (addWatchBtnIcon) addWatchBtnIcon.textContent = 'add';
+    if (watchCancelEditBtn) watchCancelEditBtn.classList.add('hidden');
+    if (watchFormTabLabel) watchFormTabLabel.textContent = '+ Add Target';
+    if (watchFormTabIcon) watchFormTabIcon.textContent = 'add_circle';
+  }
+
   function updateWatchlistUI() {
     const activeCount = watchlist.filter(w => w.active).length;
     if (watchlistCountBadge) watchlistCountBadge.textContent = activeCount;
     const botNavWatchCount = document.getElementById('botNavWatchCount');
     if (botNavWatchCount) botNavWatchCount.textContent = activeCount;
     if (watchTargetCount) watchTargetCount.textContent = watchlist.length;
+    if (watchTargetCountPill) watchTargetCountPill.textContent = watchlist.length;
     if (!watchlistItemsContainer) return;
 
     if (watchlist.length === 0) {
-      watchlistItemsContainer.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 2rem;">No watchlist targets saved yet. Add one above!</div>';
+      watchlistItemsContainer.innerHTML = `
+        <div class="text-center py-10 px-4 text-on-surface-variant">
+          <div class="w-12 h-12 rounded-2xl bg-primary-fixed/30 text-primary flex items-center justify-center mx-auto mb-3">
+            <span class="material-symbols-outlined text-[24px]">notifications_none</span>
+          </div>
+          <h5 class="text-sm font-bold text-on-surface mb-1">No Active Target Keywords</h5>
+          <p class="text-xs text-outline max-w-xs mx-auto mb-4">Add high-value products you want the 24/7 sniper daemon to hunt for.</p>
+          <button type="button" class="btn btn-sm btn-primary inline-flex items-center gap-1.5" id="watchEmptyAddBtn">
+            <span class="material-symbols-outlined text-[16px]">add</span>
+            <span>Add First Target Keyword</span>
+          </button>
+        </div>
+      `;
+      document.getElementById('watchEmptyAddBtn')?.addEventListener('click', () => {
+        resetWatchForm();
+        switchWatchTab('form');
+      });
       return;
     }
 
@@ -875,6 +952,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="material-symbols-outlined text-[14px]">track_changes</span>
             <span>Snipe</span>
           </button>
+          <button type="button" class="watch-edit-btn" data-id="${item.id}" title="Edit target keywords and price filters">
+            <span class="material-symbols-outlined text-[14px]">edit</span>
+            <span>Edit</span>
+          </button>
           <button type="button" class="btn-icon watch-delete-btn inline-flex items-center justify-center p-1.5 text-outline hover:text-error rounded-lg cursor-pointer transition-colors" data-id="${item.id}" title="Delete target">
             <span class="material-symbols-outlined text-[18px]">close</span>
           </button>
@@ -913,6 +994,28 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
+    watchlistItemsContainer.querySelectorAll('.watch-edit-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = e.currentTarget.getAttribute('data-id');
+        const target = watchlist.find(w => w.id === id);
+        if (!target) return;
+        if (watchEditTargetId) watchEditTargetId.value = target.id;
+        if (watchKeywordInput) watchKeywordInput.value = target.keyword || '';
+        if (watchCategorySelect) watchCategorySelect.value = target.category || 'all';
+        if (watchMinDiscountInput) watchMinDiscountInput.value = target.minDiscount || 0;
+        if (watchMinPriceInput) watchMinPriceInput.value = target.minPrice || '';
+        if (watchMaxPriceInput) watchMaxPriceInput.value = target.maxPrice || '';
+        if (watchFormHeaderText) watchFormHeaderText.textContent = `Edit Target: "${target.keyword}"`;
+        if (watchFormHeaderIcon) watchFormHeaderIcon.textContent = 'edit';
+        if (addWatchBtnLabel) addWatchBtnLabel.textContent = 'Save Target Changes';
+        if (addWatchBtnIcon) addWatchBtnIcon.textContent = 'save';
+        if (watchCancelEditBtn) watchCancelEditBtn.classList.remove('hidden');
+        if (watchFormTabLabel) watchFormTabLabel.textContent = 'Edit Target';
+        if (watchFormTabIcon) watchFormTabIcon.textContent = 'edit';
+        switchWatchTab('form');
+      });
+    });
+
     watchlistItemsContainer.querySelectorAll('.watch-delete-btn').forEach(btn => {
       btn.addEventListener('click', async (e) => {
         const id = e.currentTarget.getAttribute('data-id');
@@ -940,12 +1043,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function openWatchlistModal() {
     if (watchlistModal) watchlistModal.style.display = 'flex';
+    resetWatchForm();
+    switchWatchTab('list');
     updateWatchlistUI();
     if (typeof setActiveNavLink === 'function') setActiveNavLink('watchlist');
   }
 
   function closeWatchlistModal() {
     if (watchlistModal) watchlistModal.style.display = 'none';
+    resetWatchForm();
     if (typeof setActiveNavLink === 'function') {
       if (activeFilterTab === 'price_errors') {
         setActiveNavLink('glitches');
@@ -964,6 +1070,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.target === watchlistModal) closeWatchlistModal();
     });
   }
+
+  if (watchTabListBtn) watchTabListBtn.addEventListener('click', () => switchWatchTab('list'));
+  if (watchTabFormBtn) watchTabFormBtn.addEventListener('click', () => { resetWatchForm(); switchWatchTab('form'); });
+  if (watchQuickAddBtn) watchQuickAddBtn.addEventListener('click', () => { resetWatchForm(); switchWatchTab('form'); });
+  if (watchBackToListBtn) watchBackToListBtn.addEventListener('click', () => switchWatchTab('list'));
+  if (watchCancelEditBtn) watchCancelEditBtn.addEventListener('click', () => { resetWatchForm(); switchWatchTab('list'); });
 
   // ================= GLOBAL ARBITRAGE MODAL LOGIC =================
   async function openGlobalArbitrageModal(asin) {
@@ -1083,40 +1195,66 @@ document.addEventListener('DOMContentLoaded', () => {
       const minD = (watchMinDiscountInput && watchMinDiscountInput.value !== '' && !isNaN(parseInt(watchMinDiscountInput.value, 10)))
         ? Math.max(0, parseInt(watchMinDiscountInput.value, 10))
         : 0;
-      const newTarget = {
-        id: 'w_' + Date.now(),
-        keyword: kw,
-        category: cat,
-        minPrice: minP,
-        maxPrice: maxP,
-        minDiscount: minD,
-        active: true
-      };
-      watchlist.unshift(newTarget);
-      saveWatchlist();
-      try {
-        const resp = await fetch('/api/watchlist', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(newTarget)
-        });
-        if (resp.ok) {
-          const created = await resp.json();
-          if (created && created.id) {
-            newTarget.id = created.id;
-            saveWatchlist();
-          }
-        }
-      } catch (err) {}
-      watchKeywordInput.value = '';
-      if (watchMinPriceInput) watchMinPriceInput.value = '';
-      watchMaxPriceInput.value = '';
-      if (watchMinDiscountInput) watchMinDiscountInput.value = '0';
-      const priceToast = minP > 0 ? (maxP > 0 ? `$${minP}–$${maxP}` : `Min: $${minP}`) : (maxP > 0 ? `Max: $${maxP}` : 'Any');
-      showToast(`Added "${kw}" to Watchlist! (Price: ${priceToast}, Min: ${minD}% off)`);
 
-      // Immediately run sniper for newly added target
-      runWatchlistSniperForTarget(newTarget);
+      const editId = watchEditTargetId ? watchEditTargetId.value : '';
+      if (editId) {
+        // Edit existing target
+        const target = watchlist.find(w => w.id === editId);
+        if (target) {
+          target.keyword = kw;
+          target.category = cat;
+          target.minPrice = minP;
+          target.maxPrice = maxP;
+          target.minDiscount = minD;
+          saveWatchlist();
+          try {
+            await fetch(`/api/watchlist/${editId}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ keyword: kw, category: cat, minPrice: minP, maxPrice: maxP, minDiscount: minD })
+            });
+          } catch (err) {}
+          const priceToast = minP > 0 ? (maxP > 0 ? `$${minP}–$${maxP}` : `Min: $${minP}`) : (maxP > 0 ? `Max: $${maxP}` : 'Any');
+          showToast(`Target "${kw}" updated successfully! (${priceToast}, ${minD}%+ off)`);
+          resetWatchForm();
+          switchWatchTab('list');
+          runWatchlistSniperForTarget(target);
+        }
+      } else {
+        // Add new target
+        const newTarget = {
+          id: 'w_' + Date.now(),
+          keyword: kw,
+          category: cat,
+          minPrice: minP,
+          maxPrice: maxP,
+          minDiscount: minD,
+          active: true
+        };
+        watchlist.unshift(newTarget);
+        saveWatchlist();
+        try {
+          const resp = await fetch('/api/watchlist', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newTarget)
+          });
+          if (resp.ok) {
+            const created = await resp.json();
+            if (created && created.id) {
+              newTarget.id = created.id;
+              saveWatchlist();
+            }
+          }
+        } catch (err) {}
+        resetWatchForm();
+        switchWatchTab('list');
+        const priceToast = minP > 0 ? (maxP > 0 ? `$${minP}–$${maxP}` : `Min: $${minP}`) : (maxP > 0 ? `Max: $${maxP}` : 'Any');
+        showToast(`Added "${kw}" to Watchlist! (Price: ${priceToast}, Min: ${minD}% off)`);
+
+        // Immediately run sniper for newly added target
+        runWatchlistSniperForTarget(newTarget);
+      }
     });
   }
 

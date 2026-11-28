@@ -1423,6 +1423,25 @@ app.delete('/api/watchlist/:id', (req, res) => {
   res.json({ success: true, count: db.watchlist.length });
 });
 
+app.put('/api/watchlist/:id', (req, res) => {
+  const id = req.params.id;
+  const target = (db.watchlist || []).find(w => w.id === id);
+  if (!target) return res.status(404).json({ error: 'Target not found' });
+
+  const { keyword, category, minPrice, maxPrice, minDiscount } = req.body;
+  if (keyword && keyword.trim()) target.keyword = keyword.trim();
+  if (category !== undefined) target.category = category || 'all';
+  if (minPrice !== undefined) target.minPrice = parseFloat(minPrice) || 0;
+  if (maxPrice !== undefined) target.maxPrice = parseFloat(maxPrice) || 0;
+  if (minDiscount !== undefined) {
+    target.minDiscount = !isNaN(parseInt(minDiscount, 10)) ? Math.max(0, parseInt(minDiscount, 10)) : 0;
+  }
+  target.lastEditedAt = Date.now();
+
+  saveDb(db);
+  res.json(target);
+});
+
 app.put('/api/watchlist/:id/toggle', (req, res) => {
   const id = req.params.id;
   const target = (db.watchlist || []).find(w => w.id === id);

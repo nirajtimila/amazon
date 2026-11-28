@@ -825,29 +825,78 @@ select option {
   background: #ddd6fe;
 }
 
-@media (max-width: 640px) {
+.watch-segment-btn {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.watch-segment-btn.active {
+  background: #ffffff !important;
+  color: #006948 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+  font-weight: 700 !important;
+}
+
+.watch-edit-btn {
+  background: #f8fafc;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 36px;
+  transition: all 0.15s ease;
+}
+
+.watch-edit-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #006948;
+}
+
+@media (max-width: 520px) {
   .watchlist-item-card {
-    padding: 10px 10px;
-    gap: 8px;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    padding: 12px 14px !important;
   }
+  .watchlist-actions {
+    justify-content: flex-end !important;
+    padding-top: 8px !important;
+    border-top: 1px dashed #e2e8f0 !important;
+    gap: 8px !important;
+  }
+}
+
+@media (max-width: 640px) {
   .watchlist-kw {
-    font-size: 12.5px;
+    font-size: 13px;
   }
   .watchlist-details {
     gap: 4px;
     font-size: 10.5px;
   }
   .watchlist-tag {
-    padding: 1.5px 5px;
-    font-size: 10px;
-  }
-  .watchlist-actions {
-    gap: 4px;
+    padding: 2px 6px;
+    font-size: 10.5px;
   }
   .watch-snipe-btn {
-    padding: 5px 8px;
+    padding: 5px 10px;
     font-size: 11px;
-    min-height: 32px;
+    min-height: 34px;
+  }
+  .watch-edit-btn {
+    padding: 5px 8px;
+    min-height: 34px;
   }
 }
 
