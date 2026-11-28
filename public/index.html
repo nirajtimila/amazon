@@ -86,14 +86,14 @@
 
   <!-- ================= TOP NAVIGATION HEADER (Google Stitch Shared Component) ================= -->
   <header class="bg-surface-container-lowest sticky top-0 z-50 shadow-sm border-b border-outline-variant/30">
-    <div class="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16 gap-3">
+    <div class="w-full max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between h-16 gap-2 sm:gap-3">
       <!-- Brand & Global Search -->
-      <div class="flex items-center gap-5 flex-1 max-w-2xl">
-        <a class="flex items-center gap-2.5 group cursor-pointer" href="#" id="brandLogo">
-          <div class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">radar</span>
+      <div class="flex items-center gap-2 sm:gap-5 min-w-0">
+        <a class="flex items-center gap-2 sm:gap-2.5 group cursor-pointer shrink-0" href="#" id="brandLogo">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+            <span class="material-symbols-outlined text-[18px] sm:text-[20px]" style="font-variation-settings: 'FILL' 1;">radar</span>
           </div>
-          <span class="text-xl font-headline font-extrabold text-primary tracking-tight">Warehouse<span class="text-on-surface">Hunter</span></span>
+          <span class="text-base sm:text-xl font-headline font-extrabold text-primary tracking-tight whitespace-nowrap">Warehouse<span class="text-on-surface">Hunter</span></span>
         </a>
         
         <!-- Header Search Bar with Explicit Search Button -->
@@ -116,10 +116,10 @@
       </nav>
 
       <!-- Trailing Actions & Controls -->
-      <div class="flex items-center gap-2 sm:gap-2.5">
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         <!-- Market Domain Select -->
         <div class="relative flex items-center">
-          <select id="domainSelect" class="bg-surface-container-low border border-outline-variant/40 rounded-lg py-1.5 pl-2.5 pr-7 text-xs font-semibold text-on-surface focus:outline-none focus:border-primary cursor-pointer">
+          <select id="domainSelect" class="bg-surface-container-low border border-outline-variant/40 rounded-lg py-1.5 pl-2 pr-6 text-[11px] sm:text-xs font-semibold text-on-surface focus:outline-none focus:border-primary cursor-pointer max-w-[95px] sm:max-w-none truncate">
             <option value="amazon.com.au" selected>🇦🇺 Amazon AU</option>
             <option value="amazon.com">🇺🇸 Amazon US</option>
             <option value="amazon.co.uk">🇬🇧 Amazon UK</option>
@@ -143,20 +143,20 @@
         </div>
 
         <!-- Market Charts Analytics Toggle -->
-        <button type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant/40 hover:bg-surface-container-low text-on-surface text-xs font-bold transition-colors" id="toggleAnalyticsBtn" title="Toggle Live Market Intelligence & Price Distribution Charts">
+        <button type="button" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant/40 hover:bg-surface-container-low text-on-surface text-xs font-bold transition-colors cursor-pointer" id="toggleAnalyticsBtn" title="Toggle Live Market Intelligence & Price Distribution Charts">
           <span class="material-symbols-outlined text-[16px] text-primary">query_stats</span>
           <span class="hidden md:inline">Market Charts</span>
         </button>
 
         <!-- Watchlist Sniper Button -->
-        <button type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-primary border border-primary/20 text-xs font-bold transition-colors" id="watchlistModalBtn" title="Open 24/7 Watchlist Sniper">
+        <button type="button" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-primary border border-primary/20 text-xs font-bold transition-colors cursor-pointer" id="watchlistModalBtn" title="Open 24/7 Watchlist Sniper">
           <span class="material-symbols-outlined text-[16px] text-primary">notifications_active</span>
           <span class="hidden md:inline">Watchlist</span>
           <span class="px-1.5 py-0.2 rounded-full bg-primary text-on-primary text-[10px] font-extrabold" id="watchlistCountBadge">0</span>
         </button>
 
         <!-- Saved Deals Drawer Trigger -->
-        <button type="button" class="p-2 rounded-lg border border-outline-variant/40 hover:bg-surface-container-low text-on-surface transition-colors relative" id="savedDrawerBtn" title="Saved Deals">
+        <button type="button" class="p-2 rounded-lg border border-outline-variant/40 hover:bg-surface-container-low text-on-surface transition-colors relative cursor-pointer" id="savedDrawerBtn" title="Saved Deals">
           <span class="material-symbols-outlined text-[20px] text-secondary">favorite</span>
           <span class="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-secondary text-on-secondary text-[10px] font-extrabold" id="savedCount">0</span>
         </button>
@@ -234,21 +234,21 @@
       </div>
 
       <!-- ================= SEARCH & FILTER COMMAND DECK (Bento Card) ================= -->
-      <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl shadow-sm p-5 md:p-6 mb-2">
+      <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl shadow-sm p-3.5 sm:p-5 md:p-6 mb-2">
         <!-- 1. Store Source Switcher -->
         <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-outline-variant/20">
           <label class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">1. Choose Store Source:</label>
           <div class="inline-flex p-1 bg-surface-container-low rounded-xl border border-outline-variant/30 gap-1 w-full sm:w-auto" id="storeSelector">
-            <button type="button" class="store-pill active flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg bg-surface-container-lowest shadow-xs text-primary font-bold text-xs border border-outline-variant/20 transition-all cursor-pointer min-h-[42px]" data-store="both">
-              <span class="material-symbols-outlined text-[16px] text-primary">bolt</span>
+            <button type="button" class="store-pill active flex-1 sm:flex-none flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-4 py-2 rounded-lg bg-surface-container-lowest shadow-xs text-primary font-bold text-[11px] sm:text-xs border border-outline-variant/20 transition-all cursor-pointer min-h-[42px]" data-store="both">
+              <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-primary">bolt</span>
               <span>All Deals <strong class="badge-store-count" id="countStoreBoth"></strong></span>
             </button>
-            <button type="button" class="store-pill flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface text-xs font-semibold transition-all cursor-pointer min-h-[42px]" data-store="warehouse">
-              <span class="material-symbols-outlined text-[16px]">inventory_2</span>
+            <button type="button" class="store-pill flex-1 sm:flex-none flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface text-[11px] sm:text-xs font-semibold transition-all cursor-pointer min-h-[42px]" data-store="warehouse">
+              <span class="material-symbols-outlined text-[15px] sm:text-[16px]">inventory_2</span>
               <span><span class="hidden sm:inline">Amazon </span>Warehouse<span class="hidden sm:inline"> (Open-Box)</span> <strong class="badge-store-count" id="countStoreWarehouse"></strong></span>
             </button>
-            <button type="button" class="store-pill flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface text-xs font-semibold transition-all cursor-pointer min-h-[42px]" data-store="normal">
-              <span class="material-symbols-outlined text-[16px]">shopping_cart</span>
+            <button type="button" class="store-pill flex-1 sm:flex-none flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface text-[11px] sm:text-xs font-semibold transition-all cursor-pointer min-h-[42px]" data-store="normal">
+              <span class="material-symbols-outlined text-[15px] sm:text-[16px]">shopping_cart</span>
               <span><span class="hidden sm:inline">Amazon </span>Clearance<span class="hidden sm:inline"> (Brand New)</span> <strong class="badge-store-count" id="countStoreNormal"></strong></span>
             </button>
           </div>
@@ -387,7 +387,7 @@
           </div>
 
           <!-- Action Buttons & In-Stock Switch (Span 5) -->
-          <div class="md:col-span-5 flex items-center justify-between gap-3">
+          <div class="md:col-span-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <label class="flex items-center gap-2 cursor-pointer select-none">
                 <input checked type="checkbox" id="inStockOnly" class="w-4 h-4 rounded text-primary focus:ring-primary/20 border-outline-variant/60 cursor-pointer"/>
@@ -407,12 +407,12 @@
               </select>
             </div>
 
-            <div class="flex items-center gap-2">
-              <button type="button" id="searchBtn" class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-container text-on-primary py-2.5 px-5 rounded-lg font-bold text-xs shadow-sm transition-all active:scale-[0.98] cursor-pointer">
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <button type="button" id="searchBtn" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-container text-on-primary py-2.5 px-5 rounded-lg font-bold text-xs shadow-sm transition-all active:scale-[0.98] cursor-pointer">
                 <span class="material-symbols-outlined text-[18px]">search</span>
                 <span>Search &amp; Hunt Deals</span>
               </button>
-              <a href="https://www.amazon.com.au/s?i=aps&pct-off=20-99&rh=p_n_availability%3A4910513051" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1 border border-outline-variant/40 hover:bg-surface-container-low text-on-surface py-2.5 px-3.5 rounded-lg font-bold text-xs transition-colors" id="openDirectBtn" title="Directly opens the filtered Amazon search page">
+              <a href="https://www.amazon.com.au/s?i=aps&pct-off=20-99&rh=p_n_availability%3A4910513051" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1 border border-outline-variant/40 hover:bg-surface-container-low text-on-surface py-2.5 px-3.5 rounded-lg font-bold text-xs transition-colors shrink-0" id="openDirectBtn" title="Directly opens the filtered Amazon search page">
                 <span>Amazon</span>
                 <span class="material-symbols-outlined text-[15px]">open_in_new</span>
               </a>
@@ -543,10 +543,10 @@
   </section>
 
   <!-- ================= RESULTS STATS & FILTER TABS BAR ================= -->
-  <section class="w-full bg-surface border-b border-outline-variant/20 py-4" id="resultsMeta">
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+  <section class="w-full bg-surface border-b border-outline-variant/20 py-4 overflow-hidden" id="resultsMeta">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 min-w-0 max-w-full">
       <!-- Top Row: Results count, active badges, sort & export -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3 min-w-0 max-w-full">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
           <h3 class="text-sm font-bold text-on-surface" id="resultsCount">Showing 0 active deals</h3>
@@ -589,8 +589,8 @@
       </div>
 
       <!-- Filter Tabs Row (Horizontal Swipeable Strip on Mobile) -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/10">
-        <div class="mobile-scroll-strip p-1 bg-surface-container-low rounded-xl border border-outline-variant/30 gap-1 w-full sm:w-auto" id="filterTabsRow">
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/10 min-w-0 max-w-full">
+        <div class="mobile-scroll-strip p-1 bg-surface-container-low rounded-xl border border-outline-variant/30 gap-1 w-full sm:w-auto min-w-0 max-w-full" id="filterTabsRow">
           <button type="button" class="filter-tab-pill active px-3.5 py-1.5 rounded-lg bg-surface-container-lowest shadow-xs text-primary font-bold text-xs border border-outline-variant/20 transition-all cursor-pointer flex items-center gap-1.5 shrink-0" id="tabAllDeals">
             <span class="material-symbols-outlined text-[16px]">inventory_2</span>
             <span>All Deals</span>
@@ -644,7 +644,7 @@
       <!-- Granular Time Filter Chips (Just Listed) -->
       <div class="time-filter-row flex items-center gap-2 pt-3 mt-2 border-t border-outline-variant/10 flex-wrap" id="timeFilterRow" style="display: none;">
         <span class="text-xs font-bold text-on-surface-variant flex items-center gap-1 shrink-0"><span class="material-symbols-outlined text-[15px]">schedule</span> Discovered:</span>
-        <div class="time-pills-track mobile-scroll-strip gap-1.5 w-full sm:w-auto">
+        <div class="time-pills-track mobile-scroll-strip gap-1.5 w-full sm:w-auto min-w-0 max-w-full">
           <button type="button" class="time-pill px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs font-mono font-medium hover:bg-surface-container-low shrink-0" data-time="1h" title="Show deals listed within the last 1 hour">Last 1h (<span id="count1h">0</span>)</button>
           <button type="button" class="time-pill px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs font-mono font-medium hover:bg-surface-container-low shrink-0" data-time="2h" title="Show deals listed between 1 and 2 hours ago (excluding last 1 hour)">1h–2h (<span id="count2h">0</span>)</button>
           <button type="button" class="time-pill px-2.5 py-1 rounded-md border border-outline-variant/40 text-xs font-mono font-medium hover:bg-surface-container-low shrink-0" data-time="6h" title="Show deals listed between 2 and 6 hours ago (excluding last 2 hours)">2h–6h (<span id="count6h">0</span>)</button>
@@ -959,37 +959,37 @@
   <!-- ================= WATCHLIST SNIPER MODAL DIALOG ================= -->
   <div class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto" id="watchlistModal" style="display: none;" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" id="closeWatchlistModalBackdrop"></div>
-    <div class="relative w-full max-w-2xl bg-surface-container-lowest border border-outline-variant/40 rounded-2xl shadow-2xl z-10 overflow-hidden my-auto p-6 max-h-[90vh] flex flex-col">
+    <div class="relative w-full max-w-2xl bg-surface-container-lowest border border-outline-variant/40 rounded-2xl shadow-2xl z-10 overflow-hidden my-auto p-4 sm:p-6 max-h-[90vh] flex flex-col">
       <div class="mobile-sheet-handle"></div>
-      <div class="flex items-center justify-between pb-4 border-b border-outline-variant/20 mb-4">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-primary-fixed/40 text-primary flex items-center justify-center">
-            <span class="material-symbols-outlined text-[24px]">notifications_active</span>
+      <div class="flex items-center justify-between pb-3 sm:pb-4 border-b border-outline-variant/20 mb-3 sm:mb-4">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary-fixed/40 text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px] sm:text-[24px]">notifications_active</span>
           </div>
           <div>
-            <h3 class="text-lg font-headline font-bold text-on-surface">24/7 Watchlist Sniper</h3>
-            <p class="text-xs text-on-surface-variant">Autonomous sniper daemon checks your target items every 2 hours</p>
+            <h3 class="text-base sm:text-lg font-headline font-bold text-on-surface">24/7 Watchlist Sniper</h3>
+            <p class="text-[11px] sm:text-xs text-on-surface-variant">Autonomous sniper daemon checks your target items every 2 hours</p>
           </div>
         </div>
-        <button type="button" class="p-2 text-outline hover:text-on-surface rounded-lg cursor-pointer flex items-center justify-center" id="closeWatchlistModalBtn">
+        <button type="button" class="p-1.5 sm:p-2 text-outline hover:text-on-surface rounded-lg cursor-pointer flex items-center justify-center" id="closeWatchlistModalBtn">
           <span class="material-symbols-outlined text-[20px]">close</span>
         </button>
       </div>
 
       <!-- Add Target Form -->
-      <div class="bg-surface-container-low rounded-xl p-4 border border-outline-variant/30 mb-5">
-        <h4 class="text-xs font-bold text-on-surface mb-3 uppercase tracking-wider flex items-center gap-1.5">
+      <div class="bg-surface-container-low rounded-xl p-3.5 sm:p-4 border border-outline-variant/30 mb-4 sm:mb-5">
+        <h4 class="text-xs font-bold text-on-surface mb-2.5 uppercase tracking-wider flex items-center gap-1.5">
           <span class="material-symbols-outlined text-[16px]">add_circle</span>
           <span>Add Target Product</span>
         </h4>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-          <div>
-            <label class="text-[11px] font-bold text-outline block mb-1">Target Keyword</label>
-            <input type="text" id="watchKeywordInput" placeholder="e.g. Sony WH-1000XM5, RTX 4080..." class="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-2 text-xs text-on-surface focus:outline-none focus:border-primary"/>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 mb-3">
+          <div class="sm:col-span-2">
+            <label class="text-[11px] font-bold text-outline block mb-1">Target Keyword / Product Name</label>
+            <input type="text" id="watchKeywordInput" placeholder="e.g. Sony WH-1000XM5, RTX 4080, Dyson, iPad..." class="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-2 sm:p-2.5 text-xs text-on-surface focus:outline-none focus:border-primary"/>
           </div>
           <div>
             <label class="text-[11px] font-bold text-outline block mb-1">Category</label>
-            <select id="watchCategorySelect" class="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-2 text-xs text-on-surface focus:outline-none focus:border-primary">
+            <select id="watchCategorySelect" class="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-2 sm:p-2.5 text-xs text-on-surface focus:outline-none focus:border-primary">
               <option value="all">All Categories</option>
               <option value="videogames">Video Games</option>
               <option value="electronics">Electronics</option>
@@ -1001,26 +1001,33 @@
             </select>
           </div>
           <div>
-            <label class="text-[11px] font-bold text-outline block mb-1">Max Price ($)</label>
-            <input type="number" id="watchMaxPriceInput" placeholder="e.g. 350 (Optional)" min="0" class="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-2 text-xs text-on-surface focus:outline-none focus:border-primary"/>
+            <label class="text-[11px] font-bold text-outline block mb-1">Min Discount (%)</label>
+            <input type="number" id="watchMinDiscountInput" placeholder="0 (Any %)" min="0" max="95" value="0" class="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-2 sm:p-2.5 text-xs text-on-surface focus:outline-none focus:border-primary"/>
           </div>
           <div>
-            <label class="text-[11px] font-bold text-outline block mb-1">Min Discount (%)</label>
-            <input type="number" id="watchMinDiscountInput" placeholder="0 (Any %)" min="0" max="95" value="0" class="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-2 text-xs text-on-surface focus:outline-none focus:border-primary"/>
+            <label class="text-[11px] font-bold text-outline block mb-1">Min Price ($)</label>
+            <input type="number" id="watchMinPriceInput" placeholder="0 (Optional)" min="0" step="any" class="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-2 sm:p-2.5 text-xs text-on-surface focus:outline-none focus:border-primary"/>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-outline block mb-1">Max Price ($)</label>
+            <input type="number" id="watchMaxPriceInput" placeholder="e.g. 350 (Optional)" min="0" step="any" class="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-2 sm:p-2.5 text-xs text-on-surface focus:outline-none focus:border-primary"/>
           </div>
         </div>
-        <button type="button" class="w-full bg-primary hover:bg-primary-container text-on-primary py-2 rounded-lg text-xs font-bold transition-all cursor-pointer" id="addWatchTargetBtn">Add Target Keyword</button>
+        <button type="button" class="w-full bg-primary hover:bg-primary-container text-on-primary py-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer min-h-[40px] flex items-center justify-center gap-1.5" id="addWatchTargetBtn">
+          <span class="material-symbols-outlined text-[16px]">add</span>
+          <span>Add Target Keyword</span>
+        </button>
       </div>
 
       <!-- Active Watch Targets -->
-      <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center justify-between mb-2.5">
         <h4 class="text-xs font-bold text-on-surface uppercase tracking-wider">Active Targets (<span id="watchTargetCount">0</span>)</h4>
-        <button type="button" class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline cursor-pointer" id="runSniperScanBtn">
-          <span class="material-symbols-outlined text-[16px]">track_changes</span>
+        <button type="button" class="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline cursor-pointer" id="runSniperScanBtn">
+          <span class="material-symbols-outlined text-[15px]">track_changes</span>
           <span>Run Sniper Scan Now</span>
         </button>
       </div>
-      <div id="watchlistItemsContainer" class="flex-1 overflow-y-auto space-y-2 max-h-60 pr-1">
+      <div id="watchlistItemsContainer" class="flex-1 overflow-y-auto space-y-2.5 max-h-[340px] sm:max-h-80 pr-1">
         <!-- Injected via app.js -->
       </div>
     </div>

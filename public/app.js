@@ -29,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const filterSummaryBadge = document.getElementById('filterSummaryBadge');
   const exportCsvBtn = document.getElementById('exportCsvBtn');
   const savedDrawerBtn = document.getElementById('savedDrawerBtn');
+  const savedDrawer = document.getElementById('savedDrawer');
   const closeDrawerBtn = document.getElementById('closeDrawerBtn');
   const savedBackdrop = document.getElementById('savedBackdrop');
   const savedList = document.getElementById('savedList');
@@ -86,6 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const watchlistModal = document.getElementById('watchlistModal');
   const watchKeywordInput = document.getElementById('watchKeywordInput');
   const watchCategorySelect = document.getElementById('watchCategorySelect');
+  const watchMinPriceInput = document.getElementById('watchMinPriceInput');
   const watchMaxPriceInput = document.getElementById('watchMaxPriceInput');
   const watchMinDiscountInput = document.getElementById('watchMinDiscountInput');
   const addWatchTargetBtn = document.getElementById('addWatchTargetBtn');
@@ -838,31 +840,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
     watchlistItemsContainer.innerHTML = watchlist.map(item => {
       const matchHits = snipedDeals.filter(d => isDealMatchingSniperFilter(d, item.keyword)).length;
+      let priceDisplay = 'Any Price';
+      if (item.minPrice > 0 && item.maxPrice > 0) {
+        priceDisplay = `$${item.minPrice} – $${item.maxPrice}`;
+      } else if (item.minPrice > 0) {
+        priceDisplay = `Min: $${item.minPrice}`;
+      } else if (item.maxPrice > 0) {
+        priceDisplay = `Max: $${item.maxPrice}`;
+      }
+
+      const discDisplay = item.minDiscount > 0 ? `${item.minDiscount}%+ OFF` : 'Any %';
+
       return `
       <div class="watchlist-item-card" data-id="${item.id}">
         <div class="watchlist-info">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <input type="checkbox" class="watch-toggle-checkbox" data-id="${item.id}" ${item.active ? 'checked' : ''} style="cursor: pointer; width: 16px; height: 16px; accent-color: var(--accent-emerald);">
+          <div class="watchlist-kw-row">
+            <input type="checkbox" class="watch-toggle-checkbox" data-id="${item.id}" ${item.active ? 'checked' : ''} style="cursor: pointer; width: 16px; height: 16px; accent-color: var(--accent-emerald);" title="Toggle target active">
             <span class="watchlist-kw" style="${!item.active ? 'text-decoration: line-through; opacity: 0.6;' : ''}">${escapeHtml(item.keyword)}</span>
             ${matchHits > 0 ? `
-              <button class="watch-view-matches-btn inline-flex items-center gap-1" data-keyword="${escapeHtml(item.keyword)}" title="View ${matchHits} sniped deal${matchHits > 1 ? 's' : ''} for ${escapeHtml(item.keyword)}">
+              <button type="button" class="watch-view-matches-btn" data-keyword="${escapeHtml(item.keyword)}" title="View ${matchHits} sniped deal${matchHits > 1 ? 's' : ''} for ${escapeHtml(item.keyword)}">
                 <span class="material-symbols-outlined text-[13px]">track_changes</span>
                 <span>${matchHits} Deal${matchHits > 1 ? 's' : ''}</span>
               </button>
             ` : ''}
           </div>
           <div class="watchlist-details">
-            <span>${escapeHtml(item.category)}</span>
-            <span>Max: $${item.maxPrice ? item.maxPrice : 'Any'}</span>
-            <span>Min: ${item.minDiscount}% OFF</span>
+            <span class="watchlist-tag cat-tag">${escapeHtml(item.category || 'all')}</span>
+            <span class="watchlist-tag price-tag">${priceDisplay}</span>
+            <span class="watchlist-tag discount-tag">${discDisplay}</span>
           </div>
         </div>
         <div class="watchlist-actions">
-          <button class="btn btn-sm btn-primary watch-snipe-btn inline-flex items-center gap-1" data-id="${item.id}" title="Run search for this item immediately">
+          <button type="button" class="watch-snipe-btn" data-id="${item.id}" title="Run search for this item immediately">
             <span class="material-symbols-outlined text-[14px]">track_changes</span>
             <span>Snipe</span>
           </button>
-          <button class="btn-icon watch-delete-btn inline-flex items-center justify-center p-1 text-outline hover:text-error rounded-lg" data-id="${item.id}" title="Delete target">
+          <button type="button" class="btn-icon watch-delete-btn inline-flex items-center justify-center p-1.5 text-outline hover:text-error rounded-lg cursor-pointer transition-colors" data-id="${item.id}" title="Delete target">
             <span class="material-symbols-outlined text-[18px]">close</span>
           </button>
         </div>
@@ -1061,7 +1074,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       const cat = watchCategorySelect.value || 'all';
+      const minP = parseFloat(watchMinPriceInput ? watchMinPriceInput.value : 0) || 0;
       const maxP = parseFloat(watchMaxPriceInput.value) || 0;
+      if (minP > 0 && maxP > 0 && minP > maxP) {
+        showToast('Min price cannot be greater than Max price');
+        return;
+      }
       const minD = (watchMinDiscountInput && watchMinDiscountInput.value !== '' && !isNaN(parseInt(watchMinDiscountInput.value, 10)))
         ? Math.max(0, parseInt(watchMinDiscountInput.value, 10))
         : 0;
@@ -1069,6 +1087,7 @@ document.addEventListener('DOMContentLoaded', () => {
         id: 'w_' + Date.now(),
         keyword: kw,
         category: cat,
+        minPrice: minP,
         maxPrice: maxP,
         minDiscount: minD,
         active: true
@@ -1090,9 +1109,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       } catch (err) {}
       watchKeywordInput.value = '';
+      if (watchMinPriceInput) watchMinPriceInput.value = '';
       watchMaxPriceInput.value = '';
       if (watchMinDiscountInput) watchMinDiscountInput.value = '0';
-      showToast(`Added "${kw}" to Watchlist! (Min: ${minD}% off, Max: $${maxP || 'Any'})`);
+      const priceToast = minP > 0 ? (maxP > 0 ? `$${minP}–$${maxP}` : `Min: $${minP}`) : (maxP > 0 ? `Max: $${maxP}` : 'Any');
+      showToast(`Added "${kw}" to Watchlist! (Price: ${priceToast}, Min: ${minD}% off)`);
 
       // Immediately run sniper for newly added target
       runWatchlistSniperForTarget(newTarget);
@@ -1171,6 +1192,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 5. Price bounds check
     const numPrice = item.numericPrice || parseFloat((item.price || '').replace(/[^0-9.]/g, '')) || 0;
+    if (target.minPrice > 0 && numPrice < target.minPrice) return false;
     if (target.maxPrice > 0 && numPrice > target.maxPrice) return false;
 
     // 6. Discount threshold check (only if target explicitly specified minDiscount > 0)
@@ -3116,16 +3138,19 @@ document.addEventListener('DOMContentLoaded', () => {
   // Drawer Toggles
   savedDrawerBtn.addEventListener('click', () => {
     renderSavedList();
-    savedBackdrop.classList.add('open');
+    if (savedBackdrop) savedBackdrop.classList.add('open');
+    if (savedDrawer) savedDrawer.classList.add('open');
   });
 
   closeDrawerBtn.addEventListener('click', () => {
-    savedBackdrop.classList.remove('open');
+    if (savedBackdrop) savedBackdrop.classList.remove('open');
+    if (savedDrawer) savedDrawer.classList.remove('open');
   });
 
   savedBackdrop.addEventListener('click', (e) => {
     if (e.target === savedBackdrop) {
       savedBackdrop.classList.remove('open');
+      if (savedDrawer) savedDrawer.classList.remove('open');
     }
   });
 

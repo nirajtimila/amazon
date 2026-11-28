@@ -25,6 +25,7 @@ const DEFAULT_DB = {
       id: "target-1",
       keyword: "Sony WH-1000XM5",
       category: "electronics",
+      minPrice: 0,
       maxPrice: 280,
       minDiscount: 35,
       active: true,
@@ -36,6 +37,7 @@ const DEFAULT_DB = {
       id: "target-2",
       keyword: "Kindle Paperwhite",
       category: "electronics",
+      minPrice: 0,
       maxPrice: 120,
       minDiscount: 30,
       active: true,
@@ -1354,7 +1356,7 @@ app.get('/api/watchlist', (req, res) => {
 });
 
 app.post('/api/watchlist', (req, res) => {
-  const { keyword, category = 'all', maxPrice = 0, minDiscount = 0, id } = req.body;
+  const { keyword, category = 'all', minPrice = 0, maxPrice = 0, minDiscount = 0, id } = req.body;
   if (!keyword || !keyword.trim()) {
     return res.status(400).json({ error: 'Keyword is required' });
   }
@@ -1370,6 +1372,7 @@ app.post('/api/watchlist', (req, res) => {
     id: targetId,
     keyword: keyword.trim(),
     category: category || 'all',
+    minPrice: parseFloat(minPrice) || 0,
     maxPrice: parseFloat(maxPrice) || 0,
     minDiscount: parsedMinDisc,
     active: true,
@@ -2327,6 +2330,7 @@ function isWatchlistMatch(item, target) {
 
   // 5. Price bounds check
   const numPrice = item.numericPrice || parseFloat((item.price || '').replace(/[^0-9.]/g, '')) || 0;
+  if (target.minPrice > 0 && numPrice < target.minPrice) return false;
   if (target.maxPrice > 0 && numPrice > target.maxPrice) return false;
 
   // 6. Discount threshold check (only enforced if target explicitly specified minDiscount > 0)
