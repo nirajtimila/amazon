@@ -3136,21 +3136,45 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Drawer Toggles
-  savedDrawerBtn.addEventListener('click', () => {
+  function openSavedDrawer() {
     renderSavedList();
-    if (savedBackdrop) savedBackdrop.classList.add('open');
-    if (savedDrawer) savedDrawer.classList.add('open');
-  });
+    if (savedBackdrop) {
+      savedBackdrop.style.display = 'block';
+      savedBackdrop.classList.add('open');
+    }
+    if (savedDrawer) {
+      savedDrawer.style.display = 'flex';
+      requestAnimationFrame(() => {
+        savedDrawer.classList.add('open');
+      });
+    }
+  }
 
-  closeDrawerBtn.addEventListener('click', () => {
-    if (savedBackdrop) savedBackdrop.classList.remove('open');
-    if (savedDrawer) savedDrawer.classList.remove('open');
-  });
+  function closeSavedDrawer() {
+    if (savedDrawer) {
+      savedDrawer.classList.remove('open');
+      setTimeout(() => {
+        if (!savedDrawer.classList.contains('open')) {
+          savedDrawer.style.display = 'none';
+        }
+      }, 310);
+    }
+    if (savedBackdrop) {
+      savedBackdrop.classList.remove('open');
+      setTimeout(() => {
+        if (!savedBackdrop.classList.contains('open')) {
+          savedBackdrop.style.display = 'none';
+        }
+      }, 310);
+    }
+  }
+
+  savedDrawerBtn.addEventListener('click', openSavedDrawer);
+  closeDrawerBtn.addEventListener('click', closeSavedDrawer);
 
   savedBackdrop.addEventListener('click', (e) => {
     if (e.target === savedBackdrop) {
-      savedBackdrop.classList.remove('open');
-      if (savedDrawer) savedDrawer.classList.remove('open');
+      closeSavedDrawer();
     }
   });
 

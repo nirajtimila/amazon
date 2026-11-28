@@ -58,10 +58,22 @@
   box-sizing: border-box;
 }
 
-html, body {
+html {
   overflow-x: hidden !important;
-  max-width: 100% !important;
+  max-width: 100vw !important;
   width: 100% !important;
+  color-scheme: light !important;
+  -webkit-text-size-adjust: 100% !important;
+  touch-action: manipulation;
+}
+
+body {
+  overflow-x: hidden !important;
+  max-width: 100vw !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  position: relative;
   color-scheme: light !important;
   font-family: var(--font-body);
   background-color: #f8fafc !important;
@@ -69,6 +81,15 @@ html, body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100% !important;
+}
+
+#pageWrapper {
+  overflow-x: hidden !important;
+  max-width: 100vw !important;
+  width: 100% !important;
+  min-height: 100vh;
+  position: relative;
 }
 
 h1, h2, h3, h4, .font-headline {
@@ -643,11 +664,13 @@ select option {
 
 /* Drawer open & hidden states */
 #savedDrawer:not(.open) {
+  display: none !important;
   visibility: hidden !important;
   pointer-events: none !important;
 }
 
 #savedDrawer.open {
+  display: flex !important;
   visibility: visible !important;
   pointer-events: auto !important;
   transform: translateX(0) !important;

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" name="viewport"/>
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=no" name="viewport"/>
   <title>WarehouseHunter | Amazon Resale & Clearance Deals</title>
   
   <!-- Google Fonts: Plus Jakarta Sans (Headings/Display), Inter (Body), JetBrains Mono (Prices/Data) -->
@@ -83,6 +83,9 @@
   <link rel="stylesheet" href="app.css?v=14.0"/>
 </head>
 <body class="bg-background text-on-surface min-h-screen flex flex-col font-body text-sm antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+
+  <!-- Full-Width Viewport Boundary & Overflow Shield -->
+  <div id="pageWrapper" class="w-full max-w-full overflow-x-hidden relative flex flex-col min-h-screen">
 
   <!-- ================= TOP NAVIGATION HEADER (Google Stitch Shared Component) ================= -->
   <header class="bg-surface-container-lowest sticky top-0 z-50 shadow-sm border-b border-outline-variant/30">
@@ -773,6 +776,7 @@
       </div>
     </div>
   </footer>
+  </div> <!-- /#pageWrapper -->
 
   <!-- ================= KEEPA PRICE FLUCTUATIONS MODAL (Stitch Screen 2 Exact Design) ================= -->
   <div class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-6 overflow-y-auto" id="priceHistoryModal" style="display: none;" role="dialog" aria-modal="true">
@@ -1055,7 +1059,7 @@
 
   <!-- ================= SAVED DEALS SLIDE-OVER DRAWER ================= -->
   <div class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs transition-opacity duration-300" id="savedBackdrop" style="display: none;"></div>
-  <aside class="fixed right-0 top-0 bottom-0 w-full max-w-md bg-surface-container-lowest shadow-2xl z-50 border-l border-outline-variant/30 flex flex-col transition-transform duration-300 translate-x-full" id="savedDrawer">
+  <aside class="fixed right-0 top-0 bottom-0 w-full max-w-md bg-surface-container-lowest shadow-2xl z-50 border-l border-outline-variant/30 flex flex-col transition-transform duration-300 translate-x-full" id="savedDrawer" style="display: none;">
     <div class="mobile-sheet-handle"></div>
     <div class="p-5 border-b border-outline-variant/20 flex items-center justify-between bg-surface-container-low/40">
       <div class="flex items-center gap-2.5">
