@@ -1127,14 +1127,24 @@ button, select, input, a, .store-pill, .cat-chip, .preset-pill, .time-pill, .fil
     box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.08) !important;
   }
   .card-img-wrap {
-    padding: 1.15rem !important;
-    aspect-ratio: 16 / 11 !important;
+    padding: 0.65rem !important;
+    aspect-ratio: 4 / 3 !important;
+    min-height: 180px !important;
   }
   .card-img-wrap img {
-    max-height: 10rem !important;
+    max-height: 12.5rem !important;
+    width: auto !important;
+    object-fit: contain !important;
   }
   .card-body {
     padding: 1.1rem !important;
+  }
+  /* In mobile grid view, hide overlay badges that block the photo and show in body strip */
+  .card-img-badges-overlay {
+    display: none !important;
+  }
+  .card-secondary-badges-strip {
+    display: flex !important;
   }
 
   /* Touch buttons on mobile (min 42px touch target) */
@@ -1149,7 +1159,7 @@ button, select, input, a, .store-pill, .cat-chip, .preset-pill, .time-pill, .fil
     border-radius: 10px !important;
   }
 
-  /* Compact List View Mode (Amazon-Style Mobile Strip) */
+  /* Compact List View Mode (Amazon-Style Mobile Strip with Large, Clear Images) */
   .deals-grid.view-list {
     display: flex !important;
     flex-direction: column !important;
@@ -1161,16 +1171,39 @@ button, select, input, a, .store-pill, .cat-chip, .preset-pill, .time-pill, .fil
     border-radius: 1rem !important;
   }
   .deals-grid.view-list .card-img-wrap {
-    width: 120px !important;
-    min-width: 120px !important;
-    max-width: 120px !important;
-    aspect-ratio: 1 / 1 !important;
-    padding: 0.75rem !important;
+    width: 142px !important;
+    min-width: 142px !important;
+    max-width: 142px !important;
+    aspect-ratio: auto !important;
+    min-height: 150px !important;
+    padding: 6px !important;
+    background: #f8fafc !important;
     border-bottom: none !important;
     border-right: 1px solid #f1f5f9 !important;
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .deals-grid.view-list .card-img-wrap a {
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
   .deals-grid.view-list .card-img-wrap img {
-    max-height: 85px !important;
+    max-height: 125px !important;
+    max-width: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+  .deals-grid.view-list .card-img-badges-overlay {
+    display: none !important;
+  }
+  .deals-grid.view-list .card-secondary-badges-strip {
+    display: flex !important;
   }
   .deals-grid.view-list .card-body {
     padding: 0.85rem 1rem !important;
@@ -1179,7 +1212,8 @@ button, select, input, a, .store-pill, .cat-chip, .preset-pill, .time-pill, .fil
     justify-content: space-between !important;
   }
   .deals-grid.view-list .card-title {
-    font-size: 0.85rem !important;
+    font-size: 0.88rem !important;
+    line-height: 1.25 !important;
     margin-bottom: 0.35rem !important;
     -webkit-line-clamp: 2 !important;
   }
@@ -1208,6 +1242,25 @@ button, select, input, a, .store-pill, .cat-chip, .preset-pill, .time-pill, .fil
     min-height: 38px !important;
   }
 
+  /* Quick Photo Zoom Button */
+  .quick-zoom-btn {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(203, 213, 225, 0.8);
+    color: #475569;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+  }
+  .quick-zoom-btn:hover {
+    background: #ffffff;
+    color: #006948;
+    border-color: #006948;
+    transform: scale(1.08);
+  }
+
   /* Dual Range Slider Touch Hit Box on Phone */
   .dual-range-container {
     height: 32px !important;
@@ -1224,7 +1277,8 @@ button, select, input, a, .store-pill, .cat-chip, .preset-pill, .time-pill, .fil
   /* Mobile Sheet Modals (Slide up from bottom with sheet handle) */
   #priceHistoryModal .relative.max-w-4xl,
   #watchlistModal .relative.max-w-2xl,
-  #globalArbitrageModal .relative.max-w-lg {
+  #globalArbitrageModal .relative.max-w-lg,
+  #photoPreviewModal .relative.max-w-xl {
     position: fixed !important;
     bottom: 0 !important;
     left: 0 !important;
@@ -1236,8 +1290,9 @@ button, select, input, a, .store-pill, .cat-chip, .preset-pill, .time-pill, .fil
     border-bottom-right-radius: 0 !important;
     border-top-left-radius: 1.5rem !important;
     border-top-right-radius: 1.5rem !important;
-    max-height: 88vh !important;
+    max-height: 90vh !important;
     animation: mobileSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
   }
 
   @keyframes mobileSlideUp {

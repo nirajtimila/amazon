@@ -2945,55 +2945,68 @@ document.addEventListener('DOMContentLoaded', () => {
       const storeCleanName = storeNameMap[cleanDom] || (cleanDom.includes('co.jp') ? 'Amazon Japan' : (cleanDom.includes('com.au') ? 'Amazon Australia' : (cleanDom.includes('co.uk') ? 'Amazon UK' : (cleanDom.includes('de') ? 'Amazon Germany' : (cleanDom.includes('ca') ? 'Amazon Canada' : 'Amazon')))));
       const storeWhName = cleanDom.includes('co.jp') ? 'Amazon JP Warehouse' : (cleanDom.includes('com.au') ? 'Amazon AU Warehouse' : (cleanDom.includes('co.uk') ? 'Amazon UK Warehouse' : (cleanDom.includes('de') ? 'Amazon DE Warehouse' : (cleanDom.includes('ca') ? 'Amazon CA Warehouse' : 'Amazon Warehouse'))));
 
+      let dStr = item.discountPercent || item.discount || (minDiscountSlider ? minDiscountSlider.value + '%' : '20%');
+      if (dStr && !dStr.includes('%')) dStr += '%';
+      if (dStr && !dStr.toUpperCase().includes('OFF')) dStr += ' OFF';
+      const discountPillHtml = `<span class="discount-badge bg-primary text-on-primary text-xs font-bold px-2.5 py-0.5 rounded-full shadow-sm">${escapeHtml(dStr)}</span>`;
+
+      // Secondary Badges (Condition, Glitch, Just Listed, Heat Score, OzBargain, Sniper Target)
+      const secondaryBadgesList = [];
+      if (item.condition) {
+        secondaryBadgesList.push(`<span class="condition-badge bg-surface-container-lowest/95 backdrop-blur-sm text-on-surface text-[11px] font-semibold px-2 py-0.5 rounded-md border border-outline-variant/30 shadow-xs">${escapeHtml(item.condition)}</span>`);
+      } else if (storeBadgeText) {
+        secondaryBadgesList.push(`<span class="store-badge ${storeBadgeClass} text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs">${storeBadgeText}</span>`);
+      }
+      if (isGlitch) {
+        secondaryBadgesList.push(`<span class="badge-glitch-error bg-error text-on-error text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow-xs flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">bolt</span> ${escapeHtml(item.glitchBadge || (discNum >= 70 ? `${discNum}% GLITCH` : 'PRICE ERROR'))}</span>`);
+      }
+      if (item.bargainScore && item.bargainScore >= 60) {
+        secondaryBadgesList.push(`<span class="badge-heat-score bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">local_fire_department</span> ${item.bargainScore} HEAT</span>`);
+      }
+      if (item.isOzBargain) {
+        secondaryBadgesList.push(`<a href="${escapeHtml(item.ozbLink || itemUrl)}" target="_blank" rel="noopener noreferrer" class="badge-ozb bg-green-700 hover:bg-green-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs flex items-center gap-1" title="View discussion on OzBargain"><span class="material-symbols-outlined text-[12px]">forum</span> OZBARGAIN HOT</a>`);
+      }
+      if (item.isJustListed) {
+        secondaryBadgesList.push('<span class="just-listed-badge bg-primary-fixed text-on-primary-fixed text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow-xs flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">schedule</span> JUST LISTED</span>');
+      }
+      if (item.snipedFromTarget) {
+        secondaryBadgesList.push(`<span class="sniper-match-badge clickable-sniper-badge bg-purple-900/60 hover:bg-purple-800/80 text-purple-200 border border-purple-500/40 text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow-xs flex items-center gap-1 cursor-pointer transition-all duration-150" data-target="${escapeHtml(item.snipedFromTarget)}" title="Click to filter by '${escapeHtml(item.snipedFromTarget)}' sniped deals"><span class="material-symbols-outlined text-[12px]">track_changes</span> ${escapeHtml(item.snipedFromTarget)}</span>`);
+      }
+      const secondaryBadgesHtml = secondaryBadgesList.join('');
+
       return `
         <article class="deal-card bg-surface-container-lowest border border-outline-variant/30 rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col group ${isGlitch ? 'is-glitch ring-2 ring-error/30' : ''}" data-asin="${item.asin}">
           <!-- Thumbnail & floating badges -->
-          <div class="card-img-wrap relative bg-surface-container-low p-6 flex items-center justify-center aspect-[4/3] overflow-hidden">
-            <a href="${itemUrl}" target="_blank" rel="noopener noreferrer" class="w-full h-full flex items-center justify-center">
+          <div class="card-img-wrap relative bg-surface-container-low p-3 sm:p-5 flex items-center justify-center overflow-hidden">
+            <a href="${itemUrl}" target="_blank" rel="noopener noreferrer" class="card-img-link w-full h-full flex items-center justify-center">
               <img class="max-h-48 object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300" src="${cleanImg}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="handleProductImgError(this, '${escapeHtml(item.category || '')}', '${escapeHtml(item.title || '')}', '${escapeHtml(item.asin || '')}')">
             </a>
-            <!-- Discount pill badge -->
-            <div class="absolute top-3 left-3 flex flex-col gap-1 z-10 items-start">
-              ${(() => {
-                let dStr = item.discountPercent || item.discount || (minDiscountSlider ? minDiscountSlider.value + '%' : '20%');
-                if (dStr && !dStr.includes('%')) dStr += '%';
-                if (dStr && !dStr.toUpperCase().includes('OFF')) dStr += ' OFF';
-                return `<span class="discount-badge bg-primary text-on-primary text-xs font-bold px-2.5 py-0.5 rounded-full shadow-sm">${escapeHtml(dStr)}</span>`;
-              })()}
-              ${item.condition ? `
-                <span class="condition-badge bg-surface-container-lowest/95 backdrop-blur-sm text-on-surface text-[11px] font-semibold px-2 py-0.5 rounded-md border border-outline-variant/30 shadow-xs">
-                  ${escapeHtml(item.condition)}
-                </span>
-              ` : (storeBadgeText ? `
-                <span class="store-badge ${storeBadgeClass} text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs">${storeBadgeText}</span>
-              ` : '')}
-              
-              ${isGlitch ? `<span class="badge-glitch-error bg-error text-on-error text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow-xs flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">bolt</span> ${escapeHtml(item.glitchBadge || (discNum >= 70 ? `${discNum}% GLITCH` : 'PRICE ERROR'))}</span>` : ''}
-              ${(item.bargainScore && item.bargainScore >= 60) ? `
-                <span class="badge-heat-score bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs flex items-center gap-1">
-                  <span class="material-symbols-outlined text-[12px]">local_fire_department</span> ${item.bargainScore} HEAT
-                </span>
-              ` : ''}
-              ${item.isOzBargain ? `
-                <a href="${escapeHtml(item.ozbLink || itemUrl)}" target="_blank" rel="noopener noreferrer" class="badge-ozb bg-green-700 hover:bg-green-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs flex items-center gap-1" title="View discussion on OzBargain">
-                  <span class="material-symbols-outlined text-[12px]">forum</span> OZBARGAIN HOT
-                </a>
-              ` : ''}
-              ${item.isJustListed ? '<span class="just-listed-badge bg-primary-fixed text-on-primary-fixed text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow-xs flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">schedule</span> JUST LISTED</span>' : ''}
-              ${item.snipedFromTarget ? `
-                <span class="sniper-match-badge clickable-sniper-badge bg-purple-900/60 hover:bg-purple-800/80 text-purple-200 border border-purple-500/40 text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow-xs flex items-center gap-1 cursor-pointer transition-all duration-150" data-target="${escapeHtml(item.snipedFromTarget)}" title="Click to filter by '${escapeHtml(item.snipedFromTarget)}' sniped deals">
-                  <span class="material-symbols-outlined text-[12px]">track_changes</span> ${escapeHtml(item.snipedFromTarget)}
-                </span>
-              ` : ''}
+            <!-- Discount pill badge (Only essential badge on photo) -->
+            <div class="absolute top-2.5 left-2.5 z-10">
+              ${discountPillHtml}
             </div>
+            <!-- Secondary badges overlay (Visible only on desktop wide grid, hidden on mobile) -->
+            <div class="card-img-badges-overlay absolute top-9 left-2.5 flex flex-col gap-1 z-10 items-start hidden sm:flex">
+              ${secondaryBadgesHtml}
+            </div>
+            <!-- Quick Photo Zoom Button (Opens High-Res Preview) -->
+            <button type="button" class="quick-zoom-btn absolute bottom-2 right-2 p-1.5 rounded-lg bg-surface-container-lowest/90 hover:bg-surface-container-lowest text-on-surface-variant hover:text-primary shadow-xs transition-colors z-10 cursor-pointer" data-asin="${item.asin}" title="Tap to zoom & inspect photo">
+              <span class="material-symbols-outlined text-[16px]">zoom_in</span>
+            </button>
             <!-- Favorite button -->
-            <button type="button" class="save-btn ${isSaved ? 'active text-error bg-error/10' : 'text-outline bg-surface-container-lowest/90'} absolute top-3 right-3 p-1.5 rounded-full hover:bg-surface-container-lowest hover:text-error transition-colors shadow-sm z-10 cursor-pointer" data-asin="${item.asin}" title="Save deal">
-              <span class="material-symbols-outlined text-[18px]">${isSaved ? 'favorite' : 'favorite_border'}</span>
+            <button type="button" class="save-btn ${isSaved ? 'active text-error bg-error/10' : 'text-outline bg-surface-container-lowest/90'} absolute top-2.5 right-2.5 p-1.5 rounded-full hover:bg-surface-container-lowest hover:text-error transition-colors shadow-sm z-10 cursor-pointer" data-asin="${item.asin}" title="Save deal">
+              <span class="material-symbols-outlined text-[17px]">${isSaved ? 'favorite' : 'favorite_border'}</span>
             </button>
           </div>
           <!-- Content Body -->
-          <div class="card-body p-5 flex-1 flex flex-col justify-between">
+          <div class="card-body p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
             <div>
+              <!-- Secondary Badges Row (Condition, Glitch, Just Listed) -->
+              ${secondaryBadgesList.length > 0 ? `
+                <div class="card-secondary-badges-strip flex flex-wrap items-center gap-1 mb-2">
+                  ${secondaryBadgesHtml}
+                </div>
+              ` : ''}
               ${item.brand ? `
                 <div class="flex items-center gap-1 text-xs text-amber-700 font-bold mb-1">
                   <span class="material-symbols-outlined text-[14px]">star</span>
@@ -3151,6 +3164,16 @@ document.addEventListener('DOMContentLoaded', () => {
         e.stopPropagation();
         const asin = e.currentTarget.getAttribute('data-asin');
         openPriceHistoryModal(asin);
+      });
+    });
+
+    // Attach quick photo zoom listeners
+    document.querySelectorAll('.quick-zoom-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const asin = e.currentTarget.getAttribute('data-asin');
+        openPhotoPreviewModal(asin);
       });
     });
 
@@ -3901,9 +3924,80 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // ========================================================
+  // PRODUCT PHOTO PREVIEW & LIGHTBOX MODAL
+  // ========================================================
+  const photoPreviewModal = document.getElementById('photoPreviewModal');
+  const closePhotoModalBtn = document.getElementById('closePhotoModalBtn');
+  const closePhotoModalBackdrop = document.getElementById('closePhotoModalBackdrop');
+  const photoModalTitle = document.getElementById('photoModalTitle');
+  const photoModalImg = document.getElementById('photoModalImg');
+  const photoModalPrice = document.getElementById('photoModalPrice');
+  const photoModalStrikePrice = document.getElementById('photoModalStrikePrice');
+  const photoModalDiscount = document.getElementById('photoModalDiscount');
+  const photoModalCondition = document.getElementById('photoModalCondition');
+  const photoModalViewBtn = document.getElementById('photoModalViewBtn');
+
+  function openPhotoPreviewModal(asin) {
+    if (!photoPreviewModal || !asin) return;
+    const item = (deals || []).find(d => d.asin === asin) ||
+                 (snipedDeals || []).find(d => d.asin === asin) ||
+                 (savedDeals || []).find(d => d.asin === asin);
+    if (!item) return;
+
+    const rawImg = getProductImage(item);
+    // Replace Amazon thumbnail downsampling with crystal-clear 800px-1000px version
+    let highResImg = rawImg;
+    if (highResImg && (highResImg.includes('images-amazon.com') || highResImg.includes('ssl-images-amazon.com'))) {
+      highResImg = highResImg.replace(/\._[A-Z0-9_,]+_\./i, '._SL1000_.');
+    }
+
+    const curDom = domainSelect ? domainSelect.value : 'amazon.com.au';
+    const curCurrency = currencySelect ? currencySelect.value : 'AUD';
+    const rawDom = item.domain || curDom;
+    const itemDomain = rawDom.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].trim() || 'amazon.com.au';
+    const priceObj = formatPriceWithCurrency(item.price, itemDomain, curCurrency, item.currency);
+    const listPriceObj = formatPriceWithCurrency(item.originalPrice || item.listPrice, itemDomain, curCurrency, item.currency);
+    let dStr = item.discountPercent || item.discount || '';
+    if (dStr && !dStr.includes('%')) dStr += '%';
+    if (dStr && !dStr.toUpperCase().includes('OFF')) dStr += ' OFF';
+
+    if (photoModalImg) {
+      photoModalImg.src = highResImg;
+      photoModalImg.alt = item.title || 'Product Image';
+    }
+    if (photoModalTitle) photoModalTitle.textContent = item.title || `ASIN: ${asin}`;
+    if (photoModalPrice) photoModalPrice.textContent = (priceObj && priceObj.display) ? priceObj.display : 'See Details';
+    if (photoModalStrikePrice) {
+      photoModalStrikePrice.textContent = (listPriceObj && listPriceObj.display && listPriceObj.display !== priceObj.display) ? listPriceObj.display : '';
+    }
+    if (photoModalDiscount) photoModalDiscount.textContent = dStr;
+    if (photoModalCondition) {
+      photoModalCondition.textContent = (item.condition ? `${item.condition} • ` : '') + (item.store || 'Amazon Verified');
+    }
+    if (photoModalViewBtn) {
+      photoModalViewBtn.href = getCleanAmazonProductUrl(item, curDom);
+    }
+
+    photoPreviewModal.style.display = 'flex';
+  }
+
+  function closePhotoPreviewModal() {
+    if (photoPreviewModal) photoPreviewModal.style.display = 'none';
+  }
+
+  if (closePhotoModalBtn) closePhotoModalBtn.addEventListener('click', closePhotoPreviewModal);
+  if (closePhotoModalBackdrop) closePhotoModalBackdrop.addEventListener('click', closePhotoPreviewModal);
+  if (photoPreviewModal) {
+    photoPreviewModal.addEventListener('click', (e) => {
+      if (e.target === photoPreviewModal) closePhotoPreviewModal();
+    });
+  }
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closePriceHistoryModal();
+      closePhotoPreviewModal();
       const analyticsPanel = document.getElementById('analyticsDashboard');
       if (analyticsPanel && analyticsPanel.style.display !== 'none') {
         analyticsPanel.style.display = 'none';

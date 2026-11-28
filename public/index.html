@@ -1099,6 +1099,44 @@
     </div>
   </div>
 
+  <!-- ================= PRODUCT PHOTO PREVIEW & LIGHTBOX MODAL ================= -->
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto" id="photoPreviewModal" style="display: none;" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-black/75 backdrop-blur-md" id="closePhotoModalBackdrop"></div>
+    <div class="relative bg-surface-container-lowest border border-outline-variant/30 rounded-2xl shadow-2xl max-w-xl w-full z-10 overflow-hidden flex flex-col my-auto animate-in fade-in zoom-in-95 duration-200">
+      <div class="mobile-sheet-handle"></div>
+      <div class="p-3.5 sm:p-4 border-b border-outline-variant/20 flex items-center justify-between bg-surface-container-low/40">
+        <div class="flex items-center gap-2 truncate flex-1 mr-2">
+          <span class="material-symbols-outlined text-primary text-[20px]">photo_library</span>
+          <h3 class="text-sm font-bold text-on-surface truncate" id="photoModalTitle">Product Photo Preview</h3>
+        </div>
+        <button type="button" class="p-1.5 text-outline hover:text-on-surface rounded-lg cursor-pointer flex items-center justify-center" id="closePhotoModalBtn" title="Close preview">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <div class="p-4 sm:p-6 flex flex-col items-center">
+        <div class="w-full bg-white rounded-xl border border-outline-variant/20 p-4 flex items-center justify-center min-h-[260px] max-h-[420px] overflow-hidden shadow-inner">
+          <img id="photoModalImg" src="" alt="Product Photo" class="max-h-[380px] max-w-full object-contain transition-transform duration-300 select-none"/>
+        </div>
+        <div class="w-full mt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-outline-variant/20">
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2">
+              <span class="text-xl font-bold font-mono text-on-surface" id="photoModalPrice">$0.00</span>
+              <span class="text-xs line-through text-outline font-mono" id="photoModalStrikePrice"></span>
+              <span class="text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full" id="photoModalDiscount"></span>
+            </div>
+            <span class="text-xs text-on-surface-variant font-medium mt-0.5" id="photoModalCondition">Verified Authentic Amazon Listing</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="#" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-primary hover:bg-primary-container text-on-primary py-2.5 px-4 rounded-xl font-bold text-xs shadow-sm transition-all cursor-pointer" id="photoModalViewBtn">
+              <span>View Deal on Amazon</span>
+              <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= SAVED DEALS SLIDE-OVER DRAWER ================= -->
   <div class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs transition-opacity duration-300" id="savedBackdrop" style="display: none;"></div>
   <aside class="fixed right-0 top-0 bottom-0 w-full max-w-md bg-surface-container-lowest shadow-2xl z-50 border-l border-outline-variant/30 flex flex-col transition-transform duration-300 translate-x-full" id="savedDrawer" style="display: none;">
