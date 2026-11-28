@@ -64,7 +64,9 @@ html {
   width: 100% !important;
   color-scheme: light !important;
   -webkit-text-size-adjust: 100% !important;
-  touch-action: manipulation;
+  touch-action: pan-y !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 
 body {
@@ -82,6 +84,9 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100% !important;
+  touch-action: pan-y !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 
 #pageWrapper {
@@ -90,6 +95,16 @@ body {
   width: 100% !important;
   min-height: 100vh;
   position: relative;
+  touch-action: pan-y !important;
+}
+
+/* Hide horizontal scrollbar across all engines */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+#pageWrapper::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 h1, h2, h3, h4, .font-headline {
@@ -1001,6 +1016,7 @@ button, select, input, a, .store-pill, .cat-chip, .preset-pill, .time-pill, .fil
 
 /* Horizontal Swipeable Strips for Mobile */
 .mobile-scroll-strip,
+#mobileNav,
 #filterTabsRow,
 .time-pills-track {
   display: flex;
@@ -1013,6 +1029,7 @@ button, select, input, a, .store-pill, .cat-chip, .preset-pill, .time-pill, .fil
   max-width: 100% !important;
   -ms-overflow-style: none;
   scrollbar-width: none;
+  touch-action: pan-x pan-y !important;
 }
 .mobile-scroll-strip::-webkit-scrollbar {
   display: none;
