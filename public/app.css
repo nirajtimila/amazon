@@ -717,3 +717,283 @@ select option {
   color: #ffffff;
   border-color: #a855f7;
 }
+
+/* ========================================================
+   MOBILE LUXURY DESIGN & RESPONSIVE POLISH (Google Stitch)
+   ======================================================== */
+
+/* Mobile Safe Areas for Notch / Dynamic Island */
+.safe-top {
+  padding-top: max(env(safe-area-inset-top), 0px);
+}
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 8px);
+}
+
+/* Touch friendly base - removes 300ms tap delay & accidental double-tap zoom */
+button, select, input, a, .store-pill, .cat-chip, .preset-pill, .time-pill, .filter-tab-pill, .view-mode-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Mobile Bottom Navigation Bar */
+#bottomNav {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.94);
+  border-top: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+}
+
+.nav-link-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 52px;
+  flex: 1;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 12px;
+  padding: 4px 0;
+}
+
+.nav-link-bottom span.material-symbols-outlined {
+  font-size: 22px;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.15s ease;
+}
+
+.nav-link-bottom:active {
+  transform: scale(0.92);
+}
+
+.nav-link-bottom.active {
+  color: #006948 !important;
+  font-weight: 700 !important;
+}
+
+.nav-link-bottom.active span.material-symbols-outlined {
+  font-variation-settings: 'FILL' 1;
+  color: #006948 !important;
+  transform: translateY(-1px) scale(1.1);
+}
+
+.nav-link-bottom.active::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  width: 18px;
+  height: 3px;
+  background: #006948;
+  border-radius: 9999px;
+}
+
+.nav-link-bottom.nav-link-glitch.active {
+  color: #ea580c !important;
+}
+.nav-link-bottom.nav-link-glitch.active span.material-symbols-outlined {
+  color: #ea580c !important;
+}
+.nav-link-bottom.nav-link-glitch.active::after {
+  background: #ea580c !important;
+}
+
+/* Horizontal Swipeable Strips for Mobile */
+.mobile-scroll-strip {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.mobile-scroll-strip::-webkit-scrollbar {
+  display: none;
+}
+.mobile-scroll-strip > * {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+
+/* View Mode Switcher */
+.view-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.view-mode-btn.active {
+  background: #006948 !important;
+  border-color: #006948 !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(0, 105, 72, 0.25);
+}
+
+/* Mobile & Tablet Specific Styling */
+@media (max-width: 640px) {
+  /* Body bottom padding so sticky bottom navigation doesn't overlap deals */
+  body {
+    padding-bottom: 78px !important;
+  }
+
+  /* Compact Deal Cards on Mobile */
+  .deal-card {
+    border-radius: 1.15rem !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.08) !important;
+  }
+  .card-img-wrap {
+    padding: 1.15rem !important;
+    aspect-ratio: 16 / 11 !important;
+  }
+  .card-img-wrap img {
+    max-height: 10rem !important;
+  }
+  .card-body {
+    padding: 1.1rem !important;
+  }
+
+  /* Touch buttons on mobile (min 42px touch target) */
+  .btn-deal-cta {
+    min-height: 42px !important;
+    font-size: 13px !important;
+    border-radius: 10px !important;
+  }
+  .btn-instant-cart, .btn-global-compare, .btn-inspect-chart {
+    min-width: 42px !important;
+    min-height: 42px !important;
+    border-radius: 10px !important;
+  }
+
+  /* Compact List View Mode (Amazon-Style Mobile Strip) */
+  .deals-grid.view-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.85rem !important;
+  }
+  .deals-grid.view-list .deal-card {
+    flex-direction: row !important;
+    align-items: stretch !important;
+    border-radius: 1rem !important;
+  }
+  .deals-grid.view-list .card-img-wrap {
+    width: 120px !important;
+    min-width: 120px !important;
+    max-width: 120px !important;
+    aspect-ratio: 1 / 1 !important;
+    padding: 0.75rem !important;
+    border-bottom: none !important;
+    border-right: 1px solid #f1f5f9 !important;
+  }
+  .deals-grid.view-list .card-img-wrap img {
+    max-height: 85px !important;
+  }
+  .deals-grid.view-list .card-body {
+    padding: 0.85rem 1rem !important;
+    flex: 1 !important;
+    min-width: 0 !important;
+    justify-content: space-between !important;
+  }
+  .deals-grid.view-list .card-title {
+    font-size: 0.85rem !important;
+    margin-bottom: 0.35rem !important;
+    -webkit-line-clamp: 2 !important;
+  }
+  .deals-grid.view-list .card-pricing-block {
+    margin-bottom: 0.35rem !important;
+  }
+  .deals-grid.view-list .price-current {
+    font-size: 1.35rem !important;
+  }
+  .deals-grid.view-list .deal-listed-info {
+    margin-bottom: 0.35rem !important;
+    padding: 0.25rem 0.6rem !important;
+    font-size: 10px !important;
+  }
+  .deals-grid.view-list p.text-xs {
+    display: none !important;
+  }
+  .deals-grid.view-list .btn-deal-cta {
+    min-height: 38px !important;
+    font-size: 12px !important;
+  }
+  .deals-grid.view-list .btn-instant-cart,
+  .deals-grid.view-list .btn-global-compare,
+  .deals-grid.view-list .btn-inspect-chart {
+    min-width: 38px !important;
+    min-height: 38px !important;
+  }
+
+  /* Dual Range Slider Touch Hit Box on Phone */
+  .dual-range-container {
+    height: 32px !important;
+  }
+  .dual-range-container input[type="range"]::-webkit-slider-thumb {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  .dual-range-container input[type="range"]::-moz-range-thumb {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  /* Mobile Sheet Modals (Slide up from bottom with sheet handle) */
+  #priceHistoryModal .relative.max-w-4xl,
+  #watchlistModal .relative.max-w-2xl,
+  #globalArbitrageModal .relative.max-w-lg {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    border-top-left-radius: 1.5rem !important;
+    border-top-right-radius: 1.5rem !important;
+    max-height: 88vh !important;
+    animation: mobileSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  @keyframes mobileSlideUp {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  .mobile-sheet-handle {
+    display: block !important;
+    width: 44px;
+    height: 4.5px;
+    border-radius: 9999px;
+    background: #cbd5e1;
+    margin: 0.5rem auto 0.75rem auto;
+  }
+}
+
+@media (min-width: 641px) {
+  .mobile-sheet-handle {
+    display: none !important;
+  }
+}

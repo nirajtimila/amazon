@@ -826,6 +826,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateWatchlistUI() {
     const activeCount = watchlist.filter(w => w.active).length;
     if (watchlistCountBadge) watchlistCountBadge.textContent = activeCount;
+    const botNavWatchCount = document.getElementById('botNavWatchCount');
+    if (botNavWatchCount) botNavWatchCount.textContent = activeCount;
     if (watchTargetCount) watchTargetCount.textContent = watchlist.length;
     if (!watchlistItemsContainer) return;
 
@@ -3058,7 +3060,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updateSavedCount() {
-    savedCount.textContent = savedDeals.length;
+    if (savedCount) savedCount.textContent = savedDeals.length;
+    const botNavSavedCount = document.getElementById('botNavSavedCount');
+    if (botNavSavedCount) botNavSavedCount.textContent = savedDeals.length;
   }
 
   function renderSavedList() {
@@ -4008,13 +4012,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // ========================================================
   // TOP NAVIGATION BAR HIGHLIGHT & ROUTING
   // ========================================================
-  let currentNavTab = 'explore'; // 'explore' | 'warehouse' | 'glitches' | 'watchlist'
+  let currentNavTab = 'explore'; // 'explore' | 'warehouse' | 'glitches' | 'watchlist' | 'saved'
 
   function setActiveNavLink(navKey) {
     if (!navKey) return;
     currentNavTab = navKey;
 
-    const navItems = document.querySelectorAll('#topNav .nav-link, #mobileNav .nav-link-mobile');
+    const navItems = document.querySelectorAll('#topNav .nav-link, #mobileNav .nav-link-mobile, #bottomNav .nav-link-bottom');
     navItems.forEach(item => {
       const isTarget = item.getAttribute('data-nav') === navKey;
       item.classList.toggle('active', isTarget);
@@ -4058,11 +4062,51 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('dealsGrid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else if (navKey === 'watchlist') {
       openWatchlistModal();
+    } else if (navKey === 'saved') {
+      savedDrawerBtn?.click();
     }
   }
 
+  // View Mode Switcher (Cozy Visual Cards vs Compact Mobile List)
+  function initViewModeToggle() {
+    const viewCozyBtn = document.getElementById('viewModeCozyBtn');
+    const viewCompactBtn = document.getElementById('viewModeCompactBtn');
+    const dealsGridEl = document.getElementById('dealsGrid');
+    if (!viewCozyBtn || !viewCompactBtn || !dealsGridEl) return;
+
+    function setViewMode(mode) {
+      if (mode === 'compact') {
+        dealsGridEl.classList.add('view-list');
+        viewCompactBtn.classList.add('active');
+        viewCozyBtn.classList.remove('active');
+        try { localStorage.setItem('wh_view_mode', 'compact'); } catch (e) {}
+      } else {
+        dealsGridEl.classList.remove('view-list');
+        viewCozyBtn.classList.add('active');
+        viewCompactBtn.classList.remove('active');
+        try { localStorage.setItem('wh_view_mode', 'cozy'); } catch (e) {}
+      }
+    }
+
+    viewCozyBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      setViewMode('cozy');
+    });
+    viewCompactBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      setViewMode('compact');
+    });
+
+    try {
+      const savedMode = localStorage.getItem('wh_view_mode');
+      if (savedMode === 'compact') {
+        setViewMode('compact');
+      }
+    } catch (e) {}
+  }
+
   function initTopNavigation() {
-    const navItems = document.querySelectorAll('#topNav .nav-link, #mobileNav .nav-link-mobile');
+    const navItems = document.querySelectorAll('#topNav .nav-link, #mobileNav .nav-link-mobile, #bottomNav .nav-link-bottom');
     navItems.forEach(item => {
       item.addEventListener('click', (e) => {
         e.preventDefault();
@@ -4103,6 +4147,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
     });
+
+    // Initialize View Mode Switcher
+    initViewModeToggle();
 
     // Initialize highlight on load
     setActiveNavLink('explore');
