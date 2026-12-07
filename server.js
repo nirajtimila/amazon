@@ -2115,8 +2115,11 @@ async function resolveProductImageFromAmazon(asin, domain = 'amazon.com.au') {
   }
 
   const failedAt = imageResolveFailed.get(cleanAsin);
-  if (failedAt && (Date.now() - failedAt) < 10 * 60 * 1000) {
+  if (failedAt && (Date.now() - failedAt) < 6 * 60 * 60 * 1000) {
     return null;
+  }
+  if (imageResolveFailed.size > 2000) {
+    imageResolveFailed.clear();
   }
 
   if (imageResolveInFlight.has(cleanAsin)) {
@@ -2225,8 +2228,8 @@ async function healBrokenDatabaseImagesBatch(batchSize = 5) {
   }
 }
 if (require.main === module) {
-  setTimeout(() => healBrokenDatabaseImagesBatch(5), 10000);
-  setInterval(() => healBrokenDatabaseImagesBatch(5), 45000);
+  setTimeout(() => healBrokenDatabaseImagesBatch(3), 15000);
+  setInterval(() => healBrokenDatabaseImagesBatch(3), 5 * 60 * 1000);
 }
 
 // Live Market Analytics & Price Distribution Endpoint
@@ -2924,6 +2927,7 @@ async function runAutonomousCrawler(maxPagesPerDept = 6, overrideExcluded = null
                   existing.numericPrice = numericPrice;
                   existing.discountPercent = item.discountPercent;
                   existing.priceDropAt = Date.now();
+                  const discNum = parseInt(item.discountPercent, 10) || 0;
                   if (discNum >= 80) existing.isPriceError = true;
                   priceDrops++;
                   console.log(`[CRAWLER] 🔥 Price drop on ${item.asin}: ${existing.previousPrice} -> ${item.price}`);
