@@ -1096,7 +1096,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       arbitrageModalContent.innerHTML = `
         <div class="flex gap-4 items-start pb-3 border-b border-outline-variant/20">
-          <img src="${d ? getProductImage(d) : getCategorySvgPlaceholder()}" alt="" class="w-16 h-16 object-contain bg-surface-container-low p-1 rounded-lg" referrerpolicy="no-referrer" onload="handleProductImgLoad(this, '${escapeHtml((d && d.category) || '')}', '${escapeHtml((d && d.title) || '')}', '${escapeHtml(asin)}')" onerror="handleProductImgError(this, '${escapeHtml((d && d.category) || '')}', '${escapeHtml((d && d.title) || '')}', '${escapeHtml(asin)}')">
+          <img src="${d ? getProductImage(d) : getCategorySvgPlaceholder()}" alt="" class="w-16 h-16 object-contain bg-surface-container-low p-1 rounded-lg" referrerpolicy="no-referrer" data-cat="${escapeHtml((d && d.category) || '')}" data-title="${escapeHtml((d && d.title) || '')}" data-asin="${escapeHtml(asin)}" onload="handleProductImgLoad(this)" onerror="handleProductImgError(this)">
           <div class="flex-1">
             <h4 class="font-bold text-on-surface line-clamp-2">${escapeHtml(d ? d.title : `ASIN: ${asin}`)}</h4>
             <div class="flex items-center gap-2 mt-1">
@@ -2376,7 +2376,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <rect width="100%" height="100%" fill="#f8fafc" rx="8"/>
       <rect x="10" y="10" width="280" height="220" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="4,4" rx="8"/>
       <g transform="translate(126, 60) scale(2)">${iconPath}</g>
-      <text x="150" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#334155" text-anchor="middle">${label}</text>
+      <text x="150" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#334155" text-anchor="middle">${label.replace(/&/g, '&amp;')}</text>
       <text x="150" y="172" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="middle">Authentic Photo Updating</text>
     </svg>`;
 
@@ -2420,6 +2420,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.handleProductImgLoad = function(imgEl, cat, title, asin) {
     if (!imgEl) return;
+    cat = cat || imgEl.dataset.cat || '';
+    title = title || imgEl.dataset.title || '';
+    asin = asin || imgEl.dataset.asin || '';
     const currentSrc = imgEl.src || '';
     if (currentSrc.startsWith('data:image/svg')) return;
     // Detect Amazon's silent 1x1 transparent GIF (returns HTTP 200 but 1x1 px)
@@ -2431,6 +2434,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.handleProductImgError = function(imgEl, cat, title, asin) {
     if (!imgEl) return;
+    cat = cat || imgEl.dataset.cat || '';
+    title = title || imgEl.dataset.title || '';
+    asin = asin || imgEl.dataset.asin || '';
     const currentSrc = imgEl.src || '';
     // If it was already an SVG data URI that failed, stop
     if (currentSrc.startsWith('data:image/svg')) {
@@ -2996,7 +3002,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <!-- Thumbnail & floating badges -->
           <div class="card-img-wrap relative bg-surface-container-low p-3 sm:p-5 flex items-center justify-center overflow-hidden">
             <a href="${itemUrl}" target="_blank" rel="noopener noreferrer" class="card-img-link w-full h-full flex items-center justify-center">
-              <img class="max-h-48 object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300" src="${cleanImg}" alt="${escapeHtml(item.title)}" loading="lazy" referrerpolicy="no-referrer" onload="handleProductImgLoad(this, '${escapeHtml(item.category || '')}', '${escapeHtml(item.title || '')}', '${escapeHtml(item.asin || '')}')" onerror="handleProductImgError(this, '${escapeHtml(item.category || '')}', '${escapeHtml(item.title || '')}', '${escapeHtml(item.asin || '')}')">
+              <img class="max-h-48 object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300" src="${cleanImg}" alt="${escapeHtml(item.title)}" loading="lazy" referrerpolicy="no-referrer" data-cat="${escapeHtml(item.category || '')}" data-title="${escapeHtml(item.title || '')}" data-asin="${escapeHtml(item.asin || '')}" onload="handleProductImgLoad(this)" onerror="handleProductImgError(this)">
             </a>
             <!-- Discount pill badge (Only essential badge on photo) -->
             <div class="absolute top-2.5 left-2.5 z-10">
@@ -3282,7 +3288,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       return `
         <div class="saved-item-card">
-          <img src="${getProductImage(d)}" alt="" referrerpolicy="no-referrer" onload="handleProductImgLoad(this, '${escapeHtml(d.category || '')}', '${escapeHtml(d.title || '')}', '${escapeHtml(d.asin || '')}')" onerror="handleProductImgError(this, '${escapeHtml(d.category || '')}', '${escapeHtml(d.title || '')}', '${escapeHtml(d.asin || '')}')">
+          <img src="${getProductImage(d)}" alt="" referrerpolicy="no-referrer" data-cat="${escapeHtml(d.category || '')}" data-title="${escapeHtml(d.title || '')}" data-asin="${escapeHtml(d.asin || '')}" onload="handleProductImgLoad(this)" onerror="handleProductImgError(this)">
           <div class="saved-item-info">
             <a href="${dUrl}" target="_blank" rel="noopener noreferrer" class="saved-item-title" style="text-decoration:none;color:inherit;display:block;">${escapeHtml(d.title)}</a>
             <div class="saved-item-price">${priceObj.display} ${priceObj.currencyCode || activeCurrency}</div>
