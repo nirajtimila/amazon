@@ -2069,6 +2069,42 @@ function scheduleDbSave() {
   }, 4000);
 }
 
+let activeImageResolves = 0;
+const imageResolveQueue = [];
+async function withImageResolveSlot(fn) {
+  if (activeImageResolves >= 2) {
+    await new Promise(resolve => imageResolveQueue.push(resolve));
+  }
+  activeImageResolves++;
+  try {
+    return await fn();
+  } finally {
+    activeImageResolves--;
+    if (imageResolveQueue.length > 0) {
+      const next = imageResolveQueue.shift();
+      next();
+    }
+  }
+}
+
+function extractMediaImageFromHtml(html) {
+  if (!html || html.length < 5000 || html.includes('validateCaptcha')) return null;
+  const hiResMatch = html.match(/"hiRes"\s*:\s*"(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+)"/);
+  const largeMatch = html.match(/"large"\s*:\s*"(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+)"/);
+  const oldHiResMatch = html.match(/id="landingImage"[^>]+data-old-hires="(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+)"/);
+  const landingSrcMatch = html.match(/id="landingImage"[^>]+src="(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+)"/);
+  const sImgMatch = html.match(/class="s-image"[^>]+src="(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+)"/);
+  const anyMediaMatch = html.match(/https:\/\/m\.media-amazon\.com\/images\/I\/[A-Za-z0-9+_-]{8,}\._[A-Z0-9_,]+_\.jpg/);
+
+  return (hiResMatch && hiResMatch[1]) ||
+         (oldHiResMatch && oldHiResMatch[1]) ||
+         (largeMatch && largeMatch[1]) ||
+         (landingSrcMatch && landingSrcMatch[1]) ||
+         (sImgMatch && sImgMatch[1]) ||
+         (anyMediaMatch && anyMediaMatch[0]) ||
+         null;
+}
+
 async function resolveProductImageFromAmazon(asin, domain = 'amazon.com.au') {
   const cleanAsin = String(asin || '').trim().toUpperCase();
   if (!/^[A-Z0-9]{8,12}$/.test(cleanAsin)) return null;
@@ -2090,31 +2126,19 @@ async function resolveProductImageFromAmazon(asin, domain = 'amazon.com.au') {
   const cleanDom = String(domain || (existing && existing.domain) || 'amazon.com.au')
     .replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].trim() || 'amazon.com.au';
 
-  const task = (async () => {
+  const task = withImageResolveSlot(async () => {
     try {
       const dpUrl = `https://www.${cleanDom}/dp/${cleanAsin}`;
-      const html = await fetchWithHttp(dpUrl);
-      if (!html || html.length < 5000 || html.includes('validateCaptcha')) {
-        imageResolveFailed.set(cleanAsin, Date.now());
-        return null;
+      let html = await fetchAmazonHtml(dpUrl);
+      let resolvedUrl = extractMediaImageFromHtml(html);
+
+      if (!resolvedUrl) {
+        const searchUrl = `https://www.${cleanDom}/s?k=${cleanAsin}`;
+        html = await fetchAmazonHtml(searchUrl);
+        resolvedUrl = extractMediaImageFromHtml(html);
       }
 
-      let resolvedUrl = null;
-      const hiResMatch = html.match(/"hiRes"\s*:\s*"(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+)"/);
-      const largeMatch = html.match(/"large"\s*:\s*"(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+)"/);
-      const oldHiResMatch = html.match(/id="landingImage"[^>]+data-old-hires="(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+)"/);
-      const landingSrcMatch = html.match(/id="landingImage"[^>]+src="(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+)"/);
-      const anyMediaMatch = html.match(/https:\/\/m\.media-amazon\.com\/images\/I\/[A-Za-z0-9+_-]{8,}\._[A-Z0-9_,]+_\.jpg/);
-
-      resolvedUrl = (hiResMatch && hiResMatch[1]) ||
-                    (oldHiResMatch && oldHiResMatch[1]) ||
-                    (largeMatch && largeMatch[1]) ||
-                    (landingSrcMatch && landingSrcMatch[1]) ||
-                    (anyMediaMatch && anyMediaMatch[0]) ||
-                    null;
-
       if (resolvedUrl && !isBadFallbackImage(resolvedUrl)) {
-        // Normalize to crisp 450-500px card size if huge SL1500
         if (db.crawledDeals && db.crawledDeals[cleanAsin]) {
           db.crawledDeals[cleanAsin].image = resolvedUrl;
         }
@@ -2137,7 +2161,7 @@ async function resolveProductImageFromAmazon(asin, domain = 'amazon.com.au') {
     } finally {
       imageResolveInFlight.delete(cleanAsin);
     }
-  })();
+  });
 
   imageResolveInFlight.set(cleanAsin, task);
   return task;
