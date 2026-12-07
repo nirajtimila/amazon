@@ -225,7 +225,7 @@ function getCategorySvgPlaceholder(category = '', title = '') {
     <rect x="10" y="10" width="280" height="220" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="4,4" rx="8"/>
     <g transform="translate(126, 60) scale(2)">${iconPath}</g>
     <text x="150" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#334155" text-anchor="middle">${label.replace(/&/g, '&amp;')}</text>
-    <text x="150" y="172" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="middle">Authentic Photo Updating</text>
+    <text x="150" y="172" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="middle">Tap to View on Amazon</text>
   </svg>`;
 
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -2136,6 +2136,28 @@ async function resolveProductImageFromAmazon(asin, domain = 'amazon.com.au') {
         const searchUrl = `https://www.${cleanDom}/s?k=${cleanAsin}`;
         html = await fetchAmazonHtml(searchUrl);
         resolvedUrl = extractMediaImageFromHtml(html);
+      }
+
+      if (!resolvedUrl) {
+        const cccHosts = cleanDom.includes('amazon.com.au')
+          ? ['au.camelcamelcamel.com', 'camelcamelcamel.com']
+          : ['camelcamelcamel.com', 'au.camelcamelcamel.com'];
+        for (const cccHost of cccHosts) {
+          try {
+            const cccRes = await fetch(`https://${cccHost}/product/${cleanAsin}`, {
+              headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+              signal: AbortSignal.timeout(8000)
+            });
+            if (cccRes.ok) {
+              const cccHtml = await cccRes.text();
+              const cccMatch = cccHtml.match(/https:\/\/m\.media-amazon\.com\/images\/I\/[A-Za-z0-9+_-]{8,}\.[A-Za-z0-9_.,]+/);
+              if (cccMatch && !isBadFallbackImage(cccMatch[0])) {
+                resolvedUrl = cccMatch[0];
+                break;
+              }
+            }
+          } catch (_) {}
+        }
       }
 
       if (resolvedUrl && !isBadFallbackImage(resolvedUrl)) {
