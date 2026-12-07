@@ -1096,7 +1096,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       arbitrageModalContent.innerHTML = `
         <div class="flex gap-4 items-start pb-3 border-b border-outline-variant/20">
-          <img src="${(d && d.image) || 'https://m.media-amazon.com/images/I/91Ong1MaumL._AC_UL320_.jpg'}" alt="" class="w-16 h-16 object-contain bg-surface-container-low p-1 rounded-lg">
+          <img src="${d ? getProductImage(d) : getCategorySvgPlaceholder()}" alt="" class="w-16 h-16 object-contain bg-surface-container-low p-1 rounded-lg" referrerpolicy="no-referrer" onload="handleProductImgLoad(this, '${escapeHtml((d && d.category) || '')}', '${escapeHtml((d && d.title) || '')}', '${escapeHtml(asin)}')" onerror="handleProductImgError(this, '${escapeHtml((d && d.category) || '')}', '${escapeHtml((d && d.title) || '')}', '${escapeHtml(asin)}')">
           <div class="flex-1">
             <h4 class="font-bold text-on-surface line-clamp-2">${escapeHtml(d ? d.title : `ASIN: ${asin}`)}</h4>
             <div class="flex items-center gap-2 mt-1">
@@ -2404,26 +2404,43 @@ document.addEventListener('DOMContentLoaded', () => {
     return getCategorySvgPlaceholder(item.category, item.title);
   }
 
+  async function tryResolveRealProductImage(imgEl, asin) {
+    if (!imgEl || !asin || asin.length < 8 || imgEl.dataset.imgResolved === '1') return;
+    imgEl.dataset.imgResolved = '1';
+    try {
+      const dom = (typeof domainSelect !== 'undefined' && domainSelect) ? domainSelect.value : 'amazon.com.au';
+      const resp = await fetch(`/api/image-resolve/${encodeURIComponent(asin)}?domain=${encodeURIComponent(dom)}`);
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (data && data.ok && data.url) {
+        imgEl.src = data.url;
+      }
+    } catch (_) {}
+  }
+
+  window.handleProductImgLoad = function(imgEl, cat, title, asin) {
+    if (!imgEl) return;
+    const currentSrc = imgEl.src || '';
+    if (currentSrc.startsWith('data:image/svg')) return;
+    // Detect Amazon's silent 1x1 transparent GIF (returns HTTP 200 but 1x1 px)
+    if ((imgEl.naturalWidth > 0 && imgEl.naturalWidth <= 2) || (imgEl.naturalHeight > 0 && imgEl.naturalHeight <= 2)) {
+      imgEl.src = getCategorySvgPlaceholder(cat, title);
+      tryResolveRealProductImage(imgEl, asin);
+    }
+  };
+
   window.handleProductImgError = function(imgEl, cat, title, asin) {
     if (!imgEl) return;
     const currentSrc = imgEl.src || '';
-    // If it was already an ASIN direct image or an SVG data URI that failed, fallback immediately to SVG
-    if (currentSrc.includes('images-na.ssl-images-amazon.com') || currentSrc.startsWith('data:image/svg')) {
+    // If it was already an SVG data URI that failed, stop
+    if (currentSrc.startsWith('data:image/svg')) {
       imgEl.onerror = null;
-      imgEl.src = getCategorySvgPlaceholder(cat, title);
       return;
     }
-    // If we have an asin that hasn't been tried yet, try the direct ASIN CDN image
-    if (asin && asin.length >= 8 && !currentSrc.includes(asin)) {
-      imgEl.onerror = function() {
-        this.onerror = null;
-        this.src = getCategorySvgPlaceholder(cat, title);
-      };
-      imgEl.src = `https://images-na.ssl-images-amazon.com/images/P/${asin}.01._SCRM_.jpg`;
-      return;
-    }
+    // Immediately show clean category placeholder instead of broken icon, and try live hydration
     imgEl.onerror = null;
     imgEl.src = getCategorySvgPlaceholder(cat, title);
+    tryResolveRealProductImage(imgEl, asin);
   };
 
   // Generate clean canonical Amazon product URLs with full mobile native app compatibility
@@ -2979,7 +2996,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <!-- Thumbnail & floating badges -->
           <div class="card-img-wrap relative bg-surface-container-low p-3 sm:p-5 flex items-center justify-center overflow-hidden">
             <a href="${itemUrl}" target="_blank" rel="noopener noreferrer" class="card-img-link w-full h-full flex items-center justify-center">
-              <img class="max-h-48 object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300" src="${cleanImg}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="handleProductImgError(this, '${escapeHtml(item.category || '')}', '${escapeHtml(item.title || '')}', '${escapeHtml(item.asin || '')}')">
+              <img class="max-h-48 object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300" src="${cleanImg}" alt="${escapeHtml(item.title)}" loading="lazy" referrerpolicy="no-referrer" onload="handleProductImgLoad(this, '${escapeHtml(item.category || '')}', '${escapeHtml(item.title || '')}', '${escapeHtml(item.asin || '')}')" onerror="handleProductImgError(this, '${escapeHtml(item.category || '')}', '${escapeHtml(item.title || '')}', '${escapeHtml(item.asin || '')}')">
             </a>
             <!-- Discount pill badge (Only essential badge on photo) -->
             <div class="absolute top-2.5 left-2.5 z-10">
@@ -3265,7 +3282,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       return `
         <div class="saved-item-card">
-          <img src="${getProductImage(d)}" alt="" onerror="handleProductImgError(this, '${escapeHtml(d.category || '')}', '${escapeHtml(d.title || '')}', '${escapeHtml(d.asin || '')}')">
+          <img src="${getProductImage(d)}" alt="" referrerpolicy="no-referrer" onload="handleProductImgLoad(this, '${escapeHtml(d.category || '')}', '${escapeHtml(d.title || '')}', '${escapeHtml(d.asin || '')}')" onerror="handleProductImgError(this, '${escapeHtml(d.category || '')}', '${escapeHtml(d.title || '')}', '${escapeHtml(d.asin || '')}')">
           <div class="saved-item-info">
             <a href="${dUrl}" target="_blank" rel="noopener noreferrer" class="saved-item-title" style="text-decoration:none;color:inherit;display:block;">${escapeHtml(d.title)}</a>
             <div class="saved-item-price">${priceObj.display} ${priceObj.currencyCode || activeCurrency}</div>
@@ -3963,6 +3980,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (dStr && !dStr.toUpperCase().includes('OFF')) dStr += ' OFF';
 
     if (photoModalImg) {
+      photoModalImg.dataset.imgResolved = '';
+      photoModalImg.referrerPolicy = 'no-referrer';
+      photoModalImg.onload = () => handleProductImgLoad(photoModalImg, item.category || '', item.title || '', asin);
+      photoModalImg.onerror = () => handleProductImgError(photoModalImg, item.category || '', item.title || '', asin);
       photoModalImg.src = highResImg;
       photoModalImg.alt = item.title || 'Product Image';
     }

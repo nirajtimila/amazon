@@ -102,7 +102,16 @@ const TOP_DESIRABLE_BRANDS = [
 ];
 
 // Accessories & replacement parts (NOT genuine standalone devices)
-const ACCESSORY_REPLACEMENT_REGEX = /\b(case\s*for|cover\s*for|sleeve\s*for|screen\s*protector|tempered\s*glass|replacement\s*(ear\s*pads|cushion|cables|cord|port|board|battery|remote|strap|band)|wall\s*mount\s*bracket|mounting\s*bracket|speaker\s*mount|remote\s*control\s*cover|(watch|sport)\s*(band|strap)|(phone|tablet|frame)\s*cover|protective\s*case|folio\s*case|skin\s*decal|stylus\s*pen\s*tips)\b/i;
+const ACCESSORY_REPLACEMENT_REGEX = /\b(case\s*for|cover\s*for|sleeve\s*for|screen\s*protector|tempered\s*glass|privacy\s*screen|capture\s*card|keyboard\s*cover|carrying\s*(bag|case)|travel\s*case|laptop\s*(stand|sleeve|bag|cooling\s*pad)|replacement\s*(ear\s*pads|cushion|cables|cord|port|board|battery|remote|strap|band)|wall\s*mount\s*bracket|mounting\s*bracket|speaker\s*mount|remote\s*control\s*cover|(watch|sport)\s*(band|strap)|(phone|tablet|frame)\s*cover|protective\s*case|folio\s*case|skin\s*decal|stylus\s*pen\s*tips)\b/i;
+
+const EXPLICIT_ACCESSORY_QUERY_REGEX = /\b(case|cover|charger|adapter|cable|sleeve|bag|stand|dock|hub|mouse|keyboard|protector|screen|battery|strap|band|mount|power\s*bank)\b/i;
+const COMPATIBLE_ACCESSORY_TITLE_REGEX = /\b(for\s+(apple\s+)?(macbook|iphone|ipad|airpods|samsung|galaxy|switch|ps5|xbox|dell|lenovo|hp)|compatible\s+with\b|power\s*bank|wall\s*charger|usb[\s-]*c\s*(charger|hub|adapter|cable|dock)|gan\s*(fast\s*)?charger|charging\s*station|docking\s*station|privacy\s*screen|capture\s*card|screwdriver\s*set)\b/i;
+
+function isSearchAccessorySpam(title, searchKeyword = '') {
+  if (!title) return false;
+  if (EXPLICIT_ACCESSORY_QUERY_REGEX.test(searchKeyword || '')) return false;
+  return COMPATIBLE_ACCESSORY_TITLE_REGEX.test(title);
+}
 
 // Dropshipper junk, raw materials, cheap trinkets, costumes & clothing spam
 const JUNK_TRASH_REGEX = /\b(mug\b|mugs\b|cup\b|cups\b|ceramic\s*cup|water\s*bottle|tumbler|sheet\s*roll|brass\s*thin|copper\s*sheet|metal\s*strip|ear\s*plugs|sleep\s*earplugs|breath\s*spray|propolis|bracelet|necklace|pendant|keychain|lanyard|silicone\s*cover|cable\s*ties|adapter\s*ring|filter\s*ring|dust\s*cover|sticker\s*pack|decal|costume|cosplay|mannequin|shorts|hot\s*pants|mini\s*short|bermuda|chafing|booty|leggings|panties|thong|underwear|bra\b|bikini|swimwear|lingerie|boxer\s*briefs)\b/i;
@@ -880,24 +889,30 @@ async function scrapeAmazonStore(opts) {
     availableOnly = true
   } = opts;
 
-  let condTerm = '';
-  if (condition === 'like-new') condTerm = 'like new';
-  else if (condition === 'very-good') condTerm = 'very good';
-  else if (condition === 'good') condTerm = 'good';
-  else if (condition === 'acceptable') condTerm = 'acceptable';
+  // Parse inline negative keywords (e.g. "macbook pro -case -charger")
+  const inlineNegs = [];
+  const cleanKwParts = [];
+  for (const part of String(keyword || '').trim().split(/\s+/).filter(Boolean)) {
+    if (part.startsWith('-') && part.length > 1) {
+      inlineNegs.push(part.slice(1).toLowerCase());
+    } else {
+      cleanKwParts.push(part);
+    }
+  }
+  const cleanKeyword = cleanKwParts.join(' ');
 
   let negTermsStr = '';
-  if (negKeywords) {
-    negTermsStr = negKeywords
-      .split(/[,;]/)
-      .map(t => t.trim().replace(/^-/, ''))
-      .filter(Boolean)
-      .map(t => `-${t}`)
-      .join(' ');
+  const allNegList = [
+    ...(negKeywords ? negKeywords.split(/[,;]/).map(t => t.trim().replace(/^-/, '').toLowerCase()).filter(Boolean) : []),
+    ...inlineNegs
+  ];
+  if (allNegList.length > 0 && storeType === 'normal') {
+    negTermsStr = allNegList.map(t => `-${t}`).join(' ');
   }
 
   let url = '';
   const dept = AMAZON_DEPARTMENTS[category];
+  const rhParts = [];
 
   if (storeType === 'normal' || storeType === 'both') {
     const iParam = dept || (category === 'all' || category === 'warehouse-deals' ? 'aps' : category);
@@ -905,18 +920,22 @@ async function scrapeAmazonStore(opts) {
     if (minDiscount > 0) {
       url += `&pct-off=${minDiscount}-${maxDiscount || 99}`;
     }
-    let combinedK = keyword || '';
-    if (condTerm) combinedK = combinedK ? `${combinedK} ${condTerm}` : condTerm;
+    let combinedK = cleanKeyword || '';
     if (negTermsStr) combinedK = combinedK ? `${combinedK} ${negTermsStr}` : negTermsStr;
     if (combinedK) url += `&k=${encodeURIComponent(combinedK)}`;
+  } else if (storeType === 'warehouse-used-fallback') {
+    // Fallback used/open-box search in category (catches Amazon Resale / Used offers missing from i=warehouse-deals)
+    const iParam = dept || (category === 'all' || category === 'warehouse-deals' ? 'aps' : category);
+    url = `https://www.${domain}/s?i=${encodeURIComponent(iParam)}`;
+    if (cleanKeyword) url += `&k=${encodeURIComponent(cleanKeyword)}`;
+    if (domain.includes('amazon.com.au')) {
+      rhParts.push('p_n_condition-type:8598488051|8598489051|8598490051|8598491051');
+    }
   } else {
-    // Warehouse deals: always search within i=warehouse-deals to stay in Amazon Warehouse
-    // Do NOT append &pct-off to warehouse-deals! Warehouse items are used/open-box goods and do not have promo coupon tags.
+    // Warehouse deals: search within i=warehouse-deals without polluting &k= with condition text or -neg tokens
     url = `https://www.${domain}/s?i=warehouse-deals`;
     const catKw = (category && category !== 'all' && category !== 'sweep_all') ? (WAREHOUSE_CATEGORY_KEYWORDS[category] || category) : '';
-    let combinedK = keyword || catKw || '';
-    if (condTerm) combinedK = combinedK ? `${combinedK} ${condTerm}` : condTerm;
-    if (negTermsStr) combinedK = combinedK ? `${combinedK} ${negTermsStr}` : negTermsStr;
+    const combinedK = cleanKeyword || catKw || '';
     if (combinedK) url += `&k=${encodeURIComponent(combinedK)}`;
   }
 
@@ -925,7 +944,10 @@ async function scrapeAmazonStore(opts) {
   if (sort) url += `&s=${encodeURIComponent(sort)}`;
   if (availableOnly) {
     const availCode = getAvailabilityRefinement(domain);
-    url += `&rh=p_n_availability%3A${availCode}`;
+    rhParts.push(`p_n_availability:${availCode}`);
+  }
+  if (rhParts.length > 0) {
+    url += `&rh=${encodeURIComponent(rhParts.join(','))}`;
   }
   if (page > 1) {
     url += `&page=${page}`;
@@ -948,7 +970,7 @@ async function scrapeAmazonStore(opts) {
   const currencySymbol = getCurrencySymbol(domain);
   const items = [];
 
-  const negTokens = negKeywords ? negKeywords.split(/[,;]/).map(t => t.trim().toLowerCase()).filter(Boolean) : [];
+  const negTokens = allNegList;
 
   $('[data-asin]').each((_, el) => {
     const asin = $(el).attr('data-asin');
@@ -983,13 +1005,23 @@ async function scrapeAmazonStore(opts) {
       const parts = srcset.split(',').map(s => s.trim().split(' ')[0]).filter(Boolean);
       if (parts.length > 0) image = parts[parts.length - 1];
     }
+    if (!image) image = imgEl.attr('data-old-hires') || '';
+    if (!image) {
+      const dynImg = imgEl.attr('data-a-dynamic-image');
+      if (dynImg && dynImg.startsWith('{')) {
+        try {
+          const keys = Object.keys(JSON.parse(dynImg));
+          if (keys.length > 0) image = keys[keys.length - 1];
+        } catch (_) {}
+      }
+    }
     if (!image) image = imgEl.attr('src');
     if (!image) image = imgEl.attr('data-src');
     if (!image) image = imgEl.attr('data-image-load');
     if (!image) {
       image = $(el).find('.s-product-image-container img, .s-image-tall-aspect img, [data-component-type="s-product-image"] img').first().attr('src') || '';
     }
-    if (!image || image.includes('placeholder') || image.startsWith('data:image/gif') || isBadFallbackImage(image, category)) {
+    if (!image || image.includes('placeholder') || image.includes('transparent-pixel') || image.includes('grey-pixel') || image.startsWith('data:image/gif') || isBadFallbackImage(image, category)) {
       image = getSmartProductFallback(title, category, asin);
     }
 
@@ -1113,8 +1145,9 @@ async function scrapeAmazonStore(opts) {
       }
     }
 
-    // For Amazon Warehouse items: if it's genuinely in Warehouse, the discount is relative to new price
-    if (storeType === 'warehouse' && discountPercent === 0) {
+    // For Amazon Warehouse items: if it's genuinely in Warehouse/Used, the discount is relative to new price
+    const isWhMode = storeType === 'warehouse' || storeType === 'warehouse-used-fallback';
+    if (isWhMode && discountPercent === 0) {
       // In warehouse search, if there's a primary price (new) and secondary price (used), use that
       const primaryPriceText = $(el).find('.a-price .a-offscreen').first().text().trim();
       const secondaryText = $(el).find('[data-cy="secondary-offer-recipe"] .a-color-base, .a-row:contains("More Buying Choices") .a-color-base').first().text().trim();
@@ -1144,7 +1177,7 @@ async function scrapeAmazonStore(opts) {
     // Enforce verified discount: Never synthesize fake discounts!
     // If Amazon didn't render an actual strike-through MSRP or a saving badge, do not invent a fake discount.
     const requiredMinDiscount = parseInt(minDiscount, 10) || 0;
-    if (storeType !== 'warehouse' && requiredMinDiscount > 0) {
+    if (!isWhMode && requiredMinDiscount > 0) {
       if (discountPercent === 0 || discountPercent < requiredMinDiscount) {
         return; // Skip items without confirmed verified discount meeting threshold!
       }
@@ -1168,6 +1201,15 @@ async function scrapeAmazonStore(opts) {
       itemCondition = 'Used - Acceptable';
     } else if (cardText.includes('Used - Good') || cardText.includes('Used')) {
       itemCondition = 'Used - Good';
+    } else if (/renewed|refurbished/i.test(title)) {
+      itemCondition = 'Refurbished / Renewed';
+    }
+
+    // Filter by requested condition client-side (normalized)
+    if (condition && condition !== 'all') {
+      const normItemCond = itemCondition.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const normReqCond = condition.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!normItemCond.includes(normReqCond)) return;
     }
 
     // Rating & Reviews
@@ -1213,7 +1255,7 @@ async function scrapeAmazonStore(opts) {
       rating,
       reviews,
       condition: itemCondition,
-      store: storeType === 'warehouse' ? 'Amazon Warehouse' : 'Normal Amazon',
+      store: isWhMode ? 'Amazon Warehouse' : 'Normal Amazon',
       isPrime,
       inStock
     };
@@ -1265,6 +1307,34 @@ async function searchAmazon(opts) {
       totalPages,
       hasNextPage,
       targetUrl: whRes.status === 'fulfilled' ? whRes.value.targetUrl : ''
+    };
+  }
+
+  if (storeType === 'warehouse' && opts.keyword && opts.keyword.trim() !== '') {
+    // Run Warehouse store AND Used-condition category fallback in parallel so sparse warehouse-deals searches still find real Used/Open-Box items
+    const [whRes, usedRes] = await Promise.allSettled([
+      scrapeAmazonStore({ ...opts, storeType: 'warehouse' }),
+      scrapeAmazonStore({ ...opts, storeType: 'warehouse-used-fallback' })
+    ]);
+    const whItems = whRes.status === 'fulfilled' ? whRes.value.items : [];
+    const usedItems = usedRes.status === 'fulfilled' ? usedRes.value.items : [];
+    const combined = [];
+    const seen = new Set();
+    for (const item of [...whItems, ...usedItems]) {
+      if (!item || !item.asin || seen.has(item.asin)) continue;
+      if (isSearchAccessorySpam(item.title, opts.keyword)) continue;
+      seen.add(item.asin);
+      combined.push(item);
+    }
+    return {
+      products: combined,
+      page: opts.page || 1,
+      totalPages: Math.max(
+        whRes.status === 'fulfilled' ? whRes.value.totalPages : 1,
+        usedRes.status === 'fulfilled' ? usedRes.value.totalPages : 1
+      ),
+      hasNextPage: (whRes.status === 'fulfilled' && whRes.value.hasNextPage) || (usedRes.status === 'fulfilled' && usedRes.value.hasNextPage),
+      targetUrl: (whRes.status === 'fulfilled' && whRes.value.targetUrl) || (usedRes.status === 'fulfilled' ? usedRes.value.targetUrl : '')
     };
   }
 
@@ -1720,8 +1790,14 @@ app.get('/api/db/deals', (req, res) => {
       else if (age <= 24 * 3600000) count24h++;
     }
 
-    const negList = negKeywords ? negKeywords.split(/[,;]/).map(s => s.trim().toLowerCase()).filter(Boolean) : [];
-    const searchTerms = keyword ? keyword.toLowerCase().split(/\s+/).filter(Boolean) : [];
+    const rawKwTokens = keyword ? keyword.toLowerCase().split(/\s+/).filter(Boolean) : [];
+    const inlineDbNegs = rawKwTokens.filter(t => t.startsWith('-') && t.length > 1).map(t => t.slice(1));
+    const searchTerms = rawKwTokens.filter(t => !t.startsWith('-'));
+    const cleanDbKeyword = searchTerms.join(' ');
+    const negList = [
+      ...(negKeywords ? negKeywords.split(/[,;]/).map(s => s.trim().replace(/^-/, '').toLowerCase()).filter(Boolean) : []),
+      ...inlineDbNegs
+    ];
 
     let filtered = allDeals.filter(d => {
       if (!d || d.status === 'sold_out') return false;
@@ -1812,6 +1888,9 @@ app.get('/api/db/deals', (req, res) => {
         if (ACCESSORY_REPLACEMENT_REGEX.test(title) || JUNK_TRASH_REGEX.test(title)) {
           return false;
         }
+        if (cleanDbKeyword && isSearchAccessorySpam(title, cleanDbKeyword)) {
+          return false;
+        }
       }
 
       // Discount filter
@@ -1845,17 +1924,32 @@ app.get('/api/db/deals', (req, res) => {
         if (negList.some(neg => text.includes(neg))) return false;
       }
 
-      // Keyword search
+      // Keyword search (multi-field: title, brand, category, condition, asin)
       if (searchTerms.length > 0) {
-        const text = `${d.title || ''} ${d.asin || ''}`.toLowerCase();
+        const text = `${d.title || ''} ${d.brand || ''} ${d.category || ''} ${d.condition || ''} ${d.asin || ''}`.toLowerCase();
         if (!searchTerms.every(t => text.includes(t))) return false;
       }
 
       return true;
     });
 
+    const getSearchRelevance = (d) => {
+      if (!cleanDbKeyword) return 0;
+      const t = String(d.title || '').toLowerCase();
+      let score = 0;
+      if (t.includes(cleanDbKeyword)) score += 10;
+      if (t.startsWith(cleanDbKeyword) || t.startsWith('apple ' + cleanDbKeyword)) score += 15;
+      if (searchTerms.length > 0 && searchTerms.every(term => t.indexOf(term) < 40)) score += 5;
+      if (d.store && d.store !== 'Normal Amazon') score += 2;
+      return score;
+    };
+
     // Sorting
     filtered.sort((a, b) => {
+      if (cleanDbKeyword && (sort === 'date-desc-rank' || sort === 'relevance' || !sort)) {
+        const relDiff = getSearchRelevance(b) - getSearchRelevance(a);
+        if (relDiff !== 0) return relDiff;
+      }
       switch (sort) {
         case 'bargain-score-desc':
           return (b.bargainScore || calculateBargainScore(b)) - (a.bargainScore || calculateBargainScore(a));
@@ -1962,6 +2056,132 @@ app.post('/api/db/prune', (req, res) => {
     res.status(500).json({ success: false, error: err.message });
   }
 });
+
+// Live Product Image Resolver (Hydrates missing/1x1-GIF ASIN images from Amazon /dp/ page)
+const imageResolveInFlight = new Map();
+const imageResolveFailed = new Map();
+let debouncedSaveTimer = null;
+function scheduleDbSave() {
+  if (debouncedSaveTimer) return;
+  debouncedSaveTimer = setTimeout(() => {
+    debouncedSaveTimer = null;
+    try { saveDb(db); } catch (_) {}
+  }, 4000);
+}
+
+async function resolveProductImageFromAmazon(asin, domain = 'amazon.com.au') {
+  const cleanAsin = String(asin || '').trim().toUpperCase();
+  if (!/^[A-Z0-9]{8,12}$/.test(cleanAsin)) return null;
+
+  const existing = db.crawledDeals && db.crawledDeals[cleanAsin];
+  if (existing && existing.image && existing.image.includes('m.media-amazon.com/images/I/') && !isBadFallbackImage(existing.image, existing.category)) {
+    return existing.image;
+  }
+
+  const failedAt = imageResolveFailed.get(cleanAsin);
+  if (failedAt && (Date.now() - failedAt) < 10 * 60 * 1000) {
+    return null;
+  }
+
+  if (imageResolveInFlight.has(cleanAsin)) {
+    return imageResolveInFlight.get(cleanAsin);
+  }
+
+  const cleanDom = String(domain || (existing && existing.domain) || 'amazon.com.au')
+    .replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].trim() || 'amazon.com.au';
+
+  const task = (async () => {
+    try {
+      const dpUrl = `https://www.${cleanDom}/dp/${cleanAsin}`;
+      const html = await fetchWithHttp(dpUrl);
+      if (!html || html.length < 5000 || html.includes('validateCaptcha')) {
+        imageResolveFailed.set(cleanAsin, Date.now());
+        return null;
+      }
+
+      let resolvedUrl = null;
+      const hiResMatch = html.match(/"hiRes"\s*:\s*"(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+)"/);
+      const largeMatch = html.match(/"large"\s*:\s*"(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+)"/);
+      const oldHiResMatch = html.match(/id="landingImage"[^>]+data-old-hires="(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+)"/);
+      const landingSrcMatch = html.match(/id="landingImage"[^>]+src="(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+)"/);
+      const anyMediaMatch = html.match(/https:\/\/m\.media-amazon\.com\/images\/I\/[A-Za-z0-9+_-]{8,}\._[A-Z0-9_,]+_\.jpg/);
+
+      resolvedUrl = (hiResMatch && hiResMatch[1]) ||
+                    (oldHiResMatch && oldHiResMatch[1]) ||
+                    (largeMatch && largeMatch[1]) ||
+                    (landingSrcMatch && landingSrcMatch[1]) ||
+                    (anyMediaMatch && anyMediaMatch[0]) ||
+                    null;
+
+      if (resolvedUrl && !isBadFallbackImage(resolvedUrl)) {
+        // Normalize to crisp 450-500px card size if huge SL1500
+        if (db.crawledDeals && db.crawledDeals[cleanAsin]) {
+          db.crawledDeals[cleanAsin].image = resolvedUrl;
+        }
+        if (Array.isArray(db.snipedDeals)) {
+          const sn = db.snipedDeals.find(d => d.asin === cleanAsin);
+          if (sn) sn.image = resolvedUrl;
+        }
+        if (Array.isArray(db.savedDeals)) {
+          const sv = db.savedDeals.find(d => d.asin === cleanAsin);
+          if (sv) sv.image = resolvedUrl;
+        }
+        scheduleDbSave();
+        return resolvedUrl;
+      }
+      imageResolveFailed.set(cleanAsin, Date.now());
+      return null;
+    } catch (err) {
+      imageResolveFailed.set(cleanAsin, Date.now());
+      return null;
+    } finally {
+      imageResolveInFlight.delete(cleanAsin);
+    }
+  })();
+
+  imageResolveInFlight.set(cleanAsin, task);
+  return task;
+}
+
+app.get('/api/image-resolve/:asin', async (req, res) => {
+  try {
+    const { asin } = req.params;
+    const domain = req.query.domain || 'amazon.com.au';
+    const url = await resolveProductImageFromAmazon(asin, domain);
+    if (url) {
+      return res.json({ ok: true, asin, url });
+    }
+    return res.json({ ok: false, asin, url: null });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// Gentle background image healer: gradually replaces 1x1 _SCRM_.jpg placeholders in db.crawledDeals
+let bgImageHealerRunning = false;
+async function healBrokenDatabaseImagesBatch(batchSize = 5) {
+  if (bgImageHealerRunning || !db || !db.crawledDeals) return;
+  bgImageHealerRunning = true;
+  try {
+    const candidates = Object.values(db.crawledDeals)
+      .filter(d => d && d.asin && (!d.image || d.image.includes('images-na.ssl-images-amazon.com/images/P/') || isBadFallbackImage(d.image, d.category)))
+      .filter(d => !imageResolveFailed.has(String(d.asin).toUpperCase()))
+      .sort((a, b) => (b.firstSeenAt || 0) - (a.firstSeenAt || 0))
+      .slice(0, batchSize);
+
+    for (const item of candidates) {
+      await resolveProductImageFromAmazon(item.asin, item.domain || 'amazon.com.au');
+      await new Promise(r => setTimeout(r, 600));
+    }
+  } catch (_) {
+  } finally {
+    bgImageHealerRunning = false;
+  }
+}
+if (require.main === module) {
+  setTimeout(() => healBrokenDatabaseImagesBatch(5), 10000);
+  setInterval(() => healBrokenDatabaseImagesBatch(5), 45000);
+}
 
 // Live Market Analytics & Price Distribution Endpoint
 app.get('/api/db/analytics', (req, res) => {
